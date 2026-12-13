@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#0f0f12">
+<meta name="theme-color" content="#fbf8f2">
 <title>강동 청년회 럭키박스 · 뽑기</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap">
-<link rel="stylesheet" href="capsule.css?v=202611221559">
+<link rel="stylesheet" href="capsule.css?v=202612131907">
+<link rel="stylesheet" href="yang.css?v=202612131907">
 <style>
   /* 폰: 게임 화면은 위, 조작 버튼은 아래 */
   html, body { touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
@@ -49,7 +50,8 @@
   #resultScreen .time { font-size: 13px; margin-top: 10px; opacity: .6; }
 </style>
 </head>
-<body>
+<body class="yang">
+  <script>window.LB_THEME = 'yang';</script>
   <div id="stage">
     <canvas id="game"></canvas>
     <div id="credit">made by <b>기획문화부</b></div>
@@ -86,16 +88,19 @@
 
   <!-- 입장 -->
   <div class="screen" id="joinScreen">
+    <img class="mascot" src="img/yang-claw.webp" alt="양양이">
     <div class="brand">강동 청년회<b><i></i>럭키박스</b></div>
     <div class="note">닉네임을 입력하고 입장하세요<br>뽑기는 <b style="color:#fff">한 번</b>만 할 수 있어요</div>
     <input id="nick" maxlength="12" placeholder="닉네임" autocomplete="off" enterkeyhint="go">
     <button class="bigBtn" id="joinBtn">입장하기</button>
     <div class="err" id="joinErr"></div>
+    <img class="pile" src="img/yang-pile.webp" alt="">
     <div class="made">made by <b>기획문화부</b></div>
   </div>
 
   <!-- 결과 (뽑은 뒤 / 다시 들어왔을 때) -->
   <div class="screen hide" id="resultScreen">
+    <img class="mascot" src="img/yang-claw.webp" alt="양양이">
     <div class="brand">강동 청년회<b><i></i>럭키박스</b></div>
     <div class="res">
       <div class="resIcon" id="resIcon"></div>
@@ -105,11 +110,12 @@
       <div class="time" id="resTime"></div>
     </div>
     <div class="note" id="resNote">결과가 메인 화면에 올라갔어요</div>
+    <img class="pile" src="img/yang-pile.webp" alt="">
     <div class="made">made by <b>기획문화부</b></div>
   </div>
 
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
-<script src="net.js?v=202611221559"></script>
+<script src="net.js?v=202612131907"></script>
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
@@ -231,6 +237,6 @@
   setInterval(() => { if (welcomed && !saved.result) send({ type: 'ping' }); }, 4000);
 })();
 </script>
-<script src="game.js?v=202611221559"></script>
+<script src="game.js?v=202612131907"></script>
 </body>
 </html>

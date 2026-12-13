@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>강동 청년회 럭키박스 · 단체 이벤트</title>
+<meta name="theme-color" content="#fbf8f2">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
   :root { --bg: #0e0e12; --panel: rgba(255,255,255,.05); --line: rgba(255,255,255,.09); --text: #f4f4f7; --muted: #9c9ca8; --lime: #b6f24a; --gold: #ffd447; --pink: #ff6cc2; --peach: #ffd9c4; }
@@ -123,6 +124,50 @@
     .lists { grid-template-rows: auto auto; }
   }
 </style>
+<style>
+  /* ===== 양양이 테마 ===== */
+  :root { --bg: #fbf8f2; --panel: #ffffff; --line: rgba(120,95,70,.14); --text: #3b3127; --muted: #8b7b6a; --lime: #5f8f56; --gold: #c27d1c; --pink: #e58d9c; --green2: #97b884; }
+  body::before { background: radial-gradient(ellipse at 10% 0%, rgba(151,184,132,.22), transparent 50%), radial-gradient(ellipse at 95% 100%, rgba(243,188,196,.25), transparent 50%), radial-gradient(ellipse at 60% 40%, #fff, transparent 70%); }
+  .brand .a { color: #8a7560; }
+  .brand .dot { background: var(--green2); box-shadow: 0 0 10px rgba(111,157,98,.5); }
+  .brand .b { color: #2f5d3a; }
+  .made { background: #fff; color: #6b5a48; box-shadow: 0 2px 10px rgba(120,95,70,.1); }
+  .gear { background: #fff; color: #3b3127; box-shadow: 0 2px 10px rgba(120,95,70,.1); }
+  .state.open { background: rgba(151,184,132,.25); color: #3f6b3c; }
+  .state.closed { background: rgba(229,141,156,.2); color: #c2485a; }
+  .card { background: rgba(255,255,255,.88); box-shadow: 0 1vmin 4vmin rgba(120,95,70,.08); }
+  #qrBox { box-shadow: 0 0 0 .6vmin rgba(151,184,132,.6), 0 2vmin 5vmin rgba(120,95,70,.18); }
+  .stat { background: #faf6ef; }
+  .stat.win .n { color: var(--gold); }
+  #winners li { background: linear-gradient(90deg, #fff4dc, #fffaf0); border-color: rgba(214,168,80,.3); }
+  #winners li:first-child { background: linear-gradient(90deg, #ffe9b8, #fff6e2); border-color: rgba(214,160,60,.6); box-shadow: 0 0 4vmin rgba(230,180,80,.25); }
+  #winners .th { background: #faf6ef; box-shadow: inset 0 0 0 1px rgba(120,95,70,.12); }
+  #losers span { background: #f4efe6; color: #6b5a48; }
+  #toast { background: #fff; color: #3b3127; box-shadow: 0 6px 24px rgba(120,95,70,.2); }
+
+  /* 오른쪽 아래: 인형 더미가 화면 아래에서 빼꼼 */
+  .lists { grid-template-rows: 2.2fr 1fr auto; }
+  .pileBand { height: 12vh; margin: -1vh -2vmin -2vmin; background: url(img/yang-pile.webp) center top / 100% auto no-repeat; pointer-events: none; }
+
+  /* 당첨 발표: 양양이가 함께 */
+  #announce { background: radial-gradient(circle at 50% 45%, rgba(255,248,225,.55), rgba(60,48,36,.82) 68%); }
+  #announce .mascot { position: absolute; top: -2vh; height: 52vh; transform-origin: 50% 0; animation: yangSwing 2.6s ease-in-out infinite; filter: drop-shadow(0 2vmin 3vmin rgba(0,0,0,.3)); }
+  #announce .mascot.l { left: 6vw; }
+  #announce .mascot.r { right: 6vw; animation-delay: -1.3s; }
+  #announce .who { color: #fff; text-shadow: 0 .4vmin 2vmin rgba(0,0,0,.35); }
+  @keyframes yangSwing { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+
+  /* 설정 창 */
+  .sheet { background: #fffdf9; color: #3b3127; }
+  .box { background: #f6f1e8; }
+  .rowf label { color: #5a4a3a; }
+  input[type=number], input[type=text], textarea { border: 1px solid #e6dccd; }
+  .calc { background: rgba(151,184,132,.18); color: #3b3127; }
+  .btn { background: #4f7d4a; color: #fff; }
+  .btn.ghost { background: #ece5d9; color: #3b3127; }
+  .prow { background: #f6f1e8; }
+  @media (max-aspect-ratio: 1/1) { .pileBand { height: 22vw; } }
+</style>
 </head>
 <body>
   <div class="wrap">
@@ -150,10 +195,11 @@
     <section class="lists">
       <div class="card"><h2>🏆 당첨 명단 <small id="winCount"></small></h2><ul id="winners"></ul></div>
       <div class="card"><h2>🍀 꽝 명단 <small id="loseCount"></small></h2><div id="losers"></div></div>
+      <div class="pileBand"></div>
     </section>
   </div>
 
-  <div id="announce"><div class="rays"></div><div class="ph" id="annPh"></div><div class="who" id="annWho"></div><div class="what" id="annWhat"></div></div>
+  <div id="announce"><div class="rays"></div><img class="mascot l" src="img/yang-claw.webp" alt=""><img class="mascot r" src="img/yang-claw.webp" alt=""><div class="ph" id="annPh"></div><div class="who" id="annWho"></div><div class="what" id="annWhat"></div></div>
   <div id="toast"></div>
 
   <div class="modal" id="admin">
@@ -199,7 +245,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
-<script src="net.js?v=202611221559"></script>
-<script src="event-host.js?v=202611221559"></script>
+<script src="net.js?v=202612131907"></script>
+<script src="event-host.js?v=202612131907"></script>
 </body>
 </html>

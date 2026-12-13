@@ -1,0 +1,60 @@
+/* ===== 양양이 테마 (단체 행사 · 폰) ===== */
+body.yang {
+  --bg: #fbf8f2; --text: #3b3127; --muted: #8b7b6a; --lime: #5f8f56; --peach: #fff6ea;
+  --green: #4f7d4a; --green2: #97b884; --pink: #f3bcc4; --cream: #f6dcb0;
+  background: var(--bg); color: var(--text);
+}
+body.yang #stage { background: #f7f3ec; }
+
+/* HUD */
+body.yang #timer { color: #2f5d3a; text-shadow: 0 2px 0 #fff, 0 4px 10px rgba(120,95,70,.25); }
+body.yang #timer.low { color: #e0606e; }
+body.yang #hint { background: rgba(255,255,255,.85); color: #3b3127; box-shadow: 0 4px 16px rgba(120,95,70,.18); }
+body.yang #toast { color: #2f5d3a; text-shadow: 0 3px 0 #fff, 0 0 18px #fff, 0 8px 24px rgba(120,95,70,.35); }
+body.yang #toast.ok { color: #4f8f3f; }
+body.yang #toast.bad { color: #e0606e; }
+body.yang #credit { background: rgba(255,255,255,.8); color: #6b5a48; box-shadow: 0 2px 10px rgba(120,95,70,.15); }
+body.yang #credit b { color: var(--green); font-weight: 700; }
+body.yang #judge { background: rgba(255,255,255,.94); box-shadow: 0 8px 26px rgba(120,95,70,.22); }
+body.yang #judge.ok { border-color: var(--green2); }
+body.yang #judge.ok #judgeTitle { color: var(--green); }
+body.yang #judge.bad #judgeTitle { color: #e0606e; }
+body.yang #judgeDetail { color: #5a4a3a; }
+body.yang .jLegend i.m { background: #3b3127; }
+
+/* 개봉 연출: 털뭉치 공이 열림 */
+body.yang #reveal .dim { background: radial-gradient(circle at 50% 45%, rgba(255,255,255,.5), rgba(70,55,40,.55) 75%); }
+body.yang .cap3d .top { background: radial-gradient(circle at 34% 42%, rgba(255,255,255,.55) 0 8%, transparent 30%), radial-gradient(ellipse at 50% 100%, var(--c2) 0%, var(--c) 55%, var(--c3) 100%); box-shadow: inset 0 0 calc(var(--s) * .04) rgba(255,255,255,.6); }
+body.yang .cap3d .bot { background: radial-gradient(ellipse at 50% 0%, var(--c2) 0%, var(--c) 55%, var(--c3) 100%); }
+body.yang .cap3d .seam { background: linear-gradient(#fff, #eadfcf); }
+body.yang .card { background: #fff; color: #3b3127; border: 3px solid var(--green2); box-shadow: 0 16px 40px rgba(90,70,50,.3); }
+body.yang #reveal.blank .card { border-color: #e6dccd; }
+
+/* 조작 패드 */
+body.yang #pad { background: linear-gradient(180deg, #fffdf9, #f3ece1); border-top: 1px solid rgba(120,95,70,.15); }
+body.yang .arrow { color: #4a3b2e; background: linear-gradient(180deg, #ffffff, #f1e8da); box-shadow: 0 7px 0 #d8c8b0, 0 10px 18px rgba(120,95,70,.25); }
+body.yang .arrow.on { box-shadow: 0 2px 0 #d8c8b0; color: var(--green); }
+body.yang #grabBtn { color: #fff; background: radial-gradient(circle at 38% 30%, #b9d8a6, #6f9d62 45%, #4f7d4a); box-shadow: 0 10px 0 #35592f, 0 14px 22px rgba(60,80,50,.35); text-shadow: 0 2px 0 rgba(0,0,0,.18); }
+body.yang #grabBtn.on { box-shadow: 0 2px 0 #35592f; }
+
+/* 입장 / 결과 화면 */
+body.yang .screen { background: radial-gradient(ellipse at 50% 20%, #ffffff, #f7f1e7 70%); justify-content: flex-start; padding-top: max(4vh, env(safe-area-inset-top)); padding-bottom: 30vw; gap: 12px; overflow: auto; }
+body.yang .screen .mascot { height: min(30vh, 260px); width: auto; transform-origin: 50% 0; animation: yangSwing 3.2s ease-in-out infinite; filter: drop-shadow(0 10px 14px rgba(120,95,70,.2)); pointer-events: none; }
+body.yang #resultScreen .mascot { height: min(17vh, 150px); }
+@keyframes yangSwing { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+body.yang .screen .pile { position: fixed; left: 0; right: 0; bottom: 0; width: 100%; height: auto; pointer-events: none; z-index: -1; }
+body.yang .screen { isolation: isolate; }
+body.yang .brand { color: #8a7560; }
+body.yang .brand b { color: #2f5d3a; }
+body.yang .brand i { background: var(--green2); box-shadow: 0 0 10px rgba(111,157,98,.6); }
+body.yang .note { color: #7a6a58; }
+body.yang .note b { color: #2f5d3a !important; }
+body.yang .screen input { background: #fff; color: #3b3127; border: 2px solid #e6dccd; box-shadow: 0 4px 14px rgba(120,95,70,.1); }
+body.yang .screen input:focus { border-color: var(--green2); }
+body.yang .bigBtn { background: var(--green); color: #fff; box-shadow: 0 6px 0 #35592f; }
+body.yang .err { color: #d0505e; }
+body.yang .made { position: fixed; z-index: 1; color: #6b5a48; background: rgba(255,255,255,.85); padding: 5px 12px; border-radius: 99px; }
+body.yang .made b { color: var(--green); }
+body.yang #resultScreen .res { background: #fff; color: #3b3127; border: 3px solid var(--green2); box-shadow: 0 16px 40px rgba(120,95,70,.22); }
+body.yang #resultScreen.lose .res { background: #fff; color: #5a4a3a; border-color: #e6dccd; }
+body.yang #resultScreen .resIcon img { background: #faf6ef; }

@@ -194,7 +194,7 @@ function nextAnn() {
   // 발표가 밀려 있으면 짧게 (평소 4.5초)
   setTimeout(() => { el.classList.remove('show'); setTimeout(nextAnn, 300); }, annQueue.length >= 2 ? 2200 : 4500);
 }
-const FX = ['#b6f24a', '#ffd447', '#ff6cc2', '#3d8bff', '#ffffff', '#ff8a3d'];
+const FX = ['#97b884', '#f3bcc4', '#ffd447', '#ffffff', '#5f8f56', '#f6d9a8', '#ff9fb0'];
 function confetti() {
   const p = document.createElement('div');
   p.className = 'confetti';
