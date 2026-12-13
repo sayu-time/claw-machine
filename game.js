@@ -54,15 +54,9 @@ const POMPOM = YANG ? [
   { c: '#eef2e6', c2: '#ffffff', c3: '#b9c7a8', check: '#6f9d62' },  // 초록 체크
 ] : [];
 
-// 양양이 테마: 그림에서 오려낸 인형들 (마지막 양양이는 귀한 인형)
-const PLUSH = ['lion', 'horse', 'cow', 'star', 'chick', 'chicken', 'pig', 'dog', 'sheep'];
-const PLUSH_COL = [
-  { c: '#f2b544', c2: '#ffe3a0', c3: '#8a5a2b' }, { c: '#d9a86c', c2: '#f6dcb4', c3: '#7a4f2a' },
-  { c: '#f6efe6', c2: '#ffffff', c3: '#f2aab5' }, { c: '#a8c06a', c2: '#d6e6a8', c3: '#6f8a3c' },
-  { c: '#fbf8f2', c2: '#ffffff', c3: '#f5b52e' }, { c: '#fbf8f2', c2: '#ffffff', c3: '#e8443c' },
-  { c: '#f3aebb', c2: '#fde0e5', c3: '#d77f92' }, { c: '#f4e4cc', c2: '#fff6e8', c3: '#9b5a2c' },
-  { c: '#f6f2ea', c2: '#ffffff', c3: '#3f6b3c' },
-];
+// 양양이 테마: 캡슐 대신 동그란 양양이 인형
+const YANG_BALL = 'img/yang-ball.webp';
+const PLUSH_COL = [{ c: '#f6f2ea', c2: '#ffffff', c3: '#3f6b3c' }];
 if (YANG) COLORS.splice(0, COLORS.length, ...PLUSH_COL);
 
 // ------------------------------------------------------------------
@@ -332,7 +326,7 @@ function insetOf(c) { return (1 - c.z) * L.R * 0.9; }   // 뒤층일수록 좌�
 
 function newCap(pi, x, y, layer) {
   const silverChance = pi >= 0 && prizes[pi] && prizes[pi].count <= 1 ? 0.7 : 0.08; // 귀한 상품은 은색일 확률 높음
-  const ci = YANG ? (Math.random() < silverChance ? 8 : Math.floor(Math.random() * 8)) : (Math.random() < silverChance ? 7 : Math.floor(Math.random() * 7));
+  const ci = YANG ? 0 : (Math.random() < silverChance ? 7 : Math.floor(Math.random() * 7));
   const li = layer ?? Math.floor(Math.random() * LAYERS);
   const c = { id: ++uid, pi, ci, li, z: li / (LAYERS - 1), x, y, vx: (Math.random() - 0.5) * 40, vy: 0,
     a: (Math.random() - 0.5) * 0.55, va: 0, held: false, gone: false };   // 살짝 기울어진 채 고정 (회전하지 않음)
@@ -429,9 +423,9 @@ function getImg(src) {
 function plushImgSprite(ci, li) {
   const key = 'p' + ci + '|' + li;
   if (spriteCache.has(key)) return spriteCache.get(key);
-  const im = getImg(`img/plush/${PLUSH[ci]}.webp`);
+  const im = getImg(YANG_BALL);
   if (!im) return null;
-  const D = L.R * 2.55, s = Math.ceil(D * DPR + 4);
+  const D = L.R * 2.2, s = Math.ceil(D * DPR + 4);
   const c = document.createElement('canvas'); c.width = c.height = s;
   const g = c.getContext('2d');
   g.drawImage(im, 2, 2, s - 4, s - 4);
@@ -1083,7 +1077,7 @@ function startReveal(c) {
   const S = Math.min(W, H) * (isPrize ? 0.5 : 0.4);   // 당첨이면 더 크게
   cap3d.style.setProperty('--s', S + 'px');
   cap3d.style.setProperty('--c', col.c); cap3d.style.setProperty('--c2', col.c2); cap3d.style.setProperty('--c3', col.c3);
-  if (YANG) { cap3d.classList.add('plush'); cap3d.style.setProperty('--plush', `url(img/plush/${PLUSH[c.ci]}.webp)`); }
+  if (YANG) { cap3d.classList.add('plush'); cap3d.style.setProperty('--plush', `url(${YANG_BALL})`); }
   prize3d.innerHTML = isPrize ? (p.img ? `<img class="photo" src="${p.img}">` : (p.emoji || '🎁')) : '💨';
   prize3d.classList.toggle('hasPhoto', !!(isPrize && p.img));
   document.getElementById('revealTitle').textContent = isPrize ? `${p.name} 당첨!` : '꽝!';
@@ -1135,7 +1129,7 @@ function startRevealPlayer(c) {
   const S = Math.min(W, H) * 0.5;
   cap3d.style.setProperty('--s', S + 'px');
   cap3d.style.setProperty('--c', col.c); cap3d.style.setProperty('--c2', col.c2); cap3d.style.setProperty('--c3', col.c3);
-  if (YANG) { cap3d.classList.add('plush'); cap3d.style.setProperty('--plush', `url(img/plush/${PLUSH[c.ci]}.webp)`); }
+  if (YANG) { cap3d.classList.add('plush'); cap3d.style.setProperty('--plush', `url(${YANG_BALL})`); }
   prize3d.innerHTML = ''; prize3d.classList.remove('hasPhoto');
   document.getElementById('revealTitle').textContent = '';
   document.getElementById('revealSub').textContent = '';
