@@ -43,7 +43,7 @@ const COLORS = [
 ];
 
 // 양양이 테마: 털뭉치(폼폼) 색 — 마지막(7)은 귀한 초록 체크무늬
-if (YANG) COLORS.splice(0, COLORS.length,
+const POMPOM = YANG ? [
   { c: '#f6f1e6', c2: '#ffffff', c3: '#d8ccb8' },   // 크림 화이트
   { c: '#ead7bb', c2: '#f9efdf', c3: '#c3a983' },   // 오트 베이지
   { c: '#97b884', c2: '#c9e0b8', c3: '#628b55' },   // 세이지 그린
@@ -52,7 +52,18 @@ if (YANG) COLORS.splice(0, COLORS.length,
   { c: '#5f8f56', c2: '#94bb85', c3: '#3a6334' },   // 진초록
   { c: '#f1d8c6', c2: '#fcece0', c3: '#cfa88c' },   // 피치
   { c: '#eef2e6', c2: '#ffffff', c3: '#b9c7a8', check: '#6f9d62' },  // 초록 체크
-);
+] : [];
+
+// 양양이 테마: 그림에서 오려낸 인형들 (마지막 양양이는 귀한 인형)
+const PLUSH = ['lion', 'horse', 'cow', 'star', 'chick', 'chicken', 'pig', 'dog', 'sheep'];
+const PLUSH_COL = [
+  { c: '#f2b544', c2: '#ffe3a0', c3: '#8a5a2b' }, { c: '#d9a86c', c2: '#f6dcb4', c3: '#7a4f2a' },
+  { c: '#f6efe6', c2: '#ffffff', c3: '#f2aab5' }, { c: '#a8c06a', c2: '#d6e6a8', c3: '#6f8a3c' },
+  { c: '#fbf8f2', c2: '#ffffff', c3: '#f5b52e' }, { c: '#fbf8f2', c2: '#ffffff', c3: '#e8443c' },
+  { c: '#f3aebb', c2: '#fde0e5', c3: '#d77f92' }, { c: '#f4e4cc', c2: '#fff6e8', c3: '#9b5a2c' },
+  { c: '#f6f2ea', c2: '#ffffff', c3: '#3f6b3c' },
+];
+if (YANG) COLORS.splice(0, COLORS.length, ...PLUSH_COL);
 
 // ------------------------------------------------------------------
 // 캔버스 / 레이아웃
@@ -90,8 +101,8 @@ function resize() {
     R: capRadius(),               // 캡슐 반지름 (개수에 맞춰 더미가 화면 약 40%를 채우도록)
   };
   L.x0 = L.d * 0.35; L.x1 = W - L.d * 0.35; L.floor = H;
-  L.clawS = YANG ? Math.max(L.R * 2.7, m * 0.25) : Math.max(L.R * 2.2, m * 0.15); // 집게 크기 (캡슐이 작아져도 크레인은 실물처럼 크게)
-  L.restY = L.lip + L.clawS * (YANG ? 0.9 : 0.55); // 집게 대기 높이 (높이 매달려 있다가 길게 떨어짐)
+  L.clawS = Math.max(L.R * 2.2, m * 0.15); // 집게 크기 (캡슐이 작아져도 크레인은 실물처럼 크게)
+  L.restY = L.lip + L.clawS * (YANG ? 0.6 : 0.55); // 집게 대기 높이 (높이 매달려 있다가 길게 떨어짐)
   stage.style.setProperty('--lip', Math.round(L.lip) + 'px');
   stage.style.setProperty('--qr', Math.round(Math.max(160, Math.min(360, m * 0.34))) + 'px');
   bgCanvas = makeBackground();
@@ -321,7 +332,7 @@ function insetOf(c) { return (1 - c.z) * L.R * 0.9; }   // 뒤층일수록 좌�
 
 function newCap(pi, x, y, layer) {
   const silverChance = pi >= 0 && prizes[pi] && prizes[pi].count <= 1 ? 0.7 : 0.08; // 귀한 상품은 은색일 확률 높음
-  const ci = Math.random() < silverChance ? 7 : Math.floor(Math.random() * 7);
+  const ci = YANG ? (Math.random() < silverChance ? 8 : Math.floor(Math.random() * 8)) : (Math.random() < silverChance ? 7 : Math.floor(Math.random() * 7));
   const li = layer ?? Math.floor(Math.random() * LAYERS);
   const c = { id: ++uid, pi, ci, li, z: li / (LAYERS - 1), x, y, vx: (Math.random() - 0.5) * 40, vy: 0,
     a: (Math.random() - 0.5) * 0.55, va: 0, held: false, gone: false };   // 살짝 기울어진 채 고정 (회전하지 않음)
@@ -415,6 +426,23 @@ function getImg(src) {
   const im = imgCache.get(src);
   return im.complete && im.naturalWidth ? im : null;
 }
+function plushImgSprite(ci, li) {
+  const key = 'p' + ci + '|' + li;
+  if (spriteCache.has(key)) return spriteCache.get(key);
+  const im = getImg(`img/plush/${PLUSH[ci]}.webp`);
+  if (!im) return null;
+  const D = L.R * 2.55, s = Math.ceil(D * DPR + 4);
+  const c = document.createElement('canvas'); c.width = c.height = s;
+  const g = c.getContext('2d');
+  g.drawImage(im, 2, 2, s - 4, s - 4);
+  const z = li / (LAYERS - 1);
+  if (z < 0.99) {   // 뒤층일수록 어둡게 (인형 모양 그대로)
+    g.globalCompositeOperation = 'source-atop';
+    g.fillStyle = `rgba(110,88,66,${(1 - z) * 0.32})`; g.fillRect(0, 0, s, s);
+  }
+  spriteCache.set(key, c);
+  return c;
+}
 function capSprite(ci, pi) {
   const key = String(ci);
   if (spriteCache.has(key)) return spriteCache.get(key);
@@ -423,7 +451,7 @@ function capSprite(ci, pi) {
   const g = c.getContext('2d');
   g.translate(s / 2, s / 2); g.scale(DPR, DPR);
   const col = COLORS[ci];
-  if (YANG) { plushSprite(g, R, col); spriteCache.set(key, c); return c; }
+  if (YANG) { plushSprite(g, R, POMPOM[ci % POMPOM.length]); spriteCache.set(key, c); return c; }
   // 그림자
   g.fillStyle = 'rgba(0,0,0,.18)';
   g.beginPath(); g.arc(0, R * 0.06, R, 0, Math.PI * 2); g.fill();
@@ -465,14 +493,15 @@ function capSprite(ci, pi) {
   return c;
 }
 function drawCap(c, alpha = 1) {
-  const sp = capSprite(c.ci, c.pi);
+  const ps = YANG ? plushImgSprite(c.ci, c.held ? LAYERS - 1 : c.li) : null;
+  const sp = ps || capSprite(c.ci, c.pi);
   const s = sp.width / DPR;
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.translate(c.x, c.y); ctx.rotate(c.a);
   const k = c.held ? (c.scale || 1) : zkOf(c);
   ctx.drawImage(sp, -s * k / 2, -s * k / 2, s * k, s * k);
-  if (!c.held && c.z < 0.99) {                      // 뒤층일수록 어둡게 (깊이감)
+  if (!ps && !c.held && c.z < 0.99) {                      // 뒤층일수록 어둡게 (깊이감)
     ctx.fillStyle = YANG ? `rgba(120,98,76,${(1 - c.z) * 0.3})` : `rgba(18,20,26,${(1 - c.z) * 0.38})`;
     ctx.beginPath(); ctx.arc(0, 0, L.R * (YANG ? 0.93 : 0.98) * k, 0, Math.PI * 2); ctx.fill();
   }
@@ -638,10 +667,10 @@ function drawClaw(part) {
 // 양양이 집게: 크림색 몸통 + 꺾인 은색 집게발 2개 + 초록 밧줄 + 갈색 꼬불 전선
 function yangProng(k, o, s) {
   const x = claw.x + claw.sway, y = claw.y, g = prongGeo(k, o);
-  const sh = { x: x + k * s * 0.24, y: y - s * 0.1 };
+  const sh = { x: x + k * s * 0.19, y: y - s * 0.08 };
   const kn = { x: x + k * (s * 0.3 + o * s * 0.36), y: y + s * 0.36 };
   const tp = g.tp;
-  const w = s * 0.09;
+  const w = s * 0.08;
   const mid = lerpP(sh, kn, 0.5);
   const gr = ctx.createLinearGradient(mid.x - k * w, mid.y, mid.x + k * w, mid.y);
   gr.addColorStop(0, '#8d949c'); gr.addColorStop(0.35, '#f4f6f8'); gr.addColorStop(0.65, '#c2c8ce'); gr.addColorStop(1, '#7c838b');
@@ -674,7 +703,7 @@ function drawClawYang(part) {
   tg.addColorStop(0, '#e3c695'); tg.addColorStop(0.45, '#fbe6c2'); tg.addColorStop(1, '#d4b47f');
   ctx.fillStyle = tg; ctx.beginPath(); ctx.roundRect(cx - s * 0.12, ry - s * 0.06, s * 0.24, s * 0.13, s * 0.04); ctx.fill();
   // 초록 밧줄 (꼰 무늬)
-  const top = { x: cx, y: ry + s * 0.06 }, bot = { x, y: y - s * 0.52 };
+  const top = { x: cx, y: ry + s * 0.06 }, bot = { x, y: y - s * 0.44 };
   ctx.lineCap = 'butt';
   ctx.strokeStyle = '#3f6b3c'; ctx.lineWidth = s * 0.045;
   ctx.beginPath(); ctx.moveTo(top.x, top.y); ctx.lineTo(bot.x, bot.y); ctx.stroke();
@@ -698,10 +727,10 @@ function drawClawYang(part) {
   coil('#3a2317', s * 0.03, 0); coil('rgba(255,220,190,.22)', s * 0.008, -s * 0.006);
   // 전선이 몸통 옆으로 들어감
   ctx.strokeStyle = '#3a2317'; ctx.lineWidth = s * 0.03;
-  ctx.beginPath(); ctx.moveTo(bot.x + s * 0.16, bot.y); ctx.quadraticCurveTo(bot.x + s * 0.24, y - s * 0.4, x + s * 0.36, y - s * 0.3); ctx.stroke();
-  // 몸통
+  ctx.beginPath(); ctx.moveTo(bot.x + s * 0.16, bot.y); ctx.quadraticCurveTo(bot.x + s * 0.22, y - s * 0.34, x + s * 0.29, y - s * 0.25); ctx.stroke();
+  // 몸통 (집게발 길이는 그대로, 몸통만 80%)
   ctx.save();
-  ctx.translate(x, y); ctx.scale(dk, dk); ctx.translate(-x, -y);
+  ctx.translate(x, y); ctx.scale(dk * 0.8, dk * 0.8); ctx.translate(-x, -y);
   const cream = (x0, x1) => { const g2 = ctx.createLinearGradient(x0, 0, x1, 0); g2.addColorStop(0, '#e2c38f'); g2.addColorStop(0.35, '#fbe7c4'); g2.addColorStop(0.7, '#f2d6a6'); g2.addColorStop(1, '#cfae78'); return g2; };
   // 위 연결 꼭지
   ctx.fillStyle = cream(x - s * 0.08, x + s * 0.08); ctx.beginPath(); ctx.roundRect(x - s * 0.08, y - s * 0.55, s * 0.16, s * 0.11, s * 0.03); ctx.fill();
@@ -1054,6 +1083,7 @@ function startReveal(c) {
   const S = Math.min(W, H) * (isPrize ? 0.5 : 0.4);   // 당첨이면 더 크게
   cap3d.style.setProperty('--s', S + 'px');
   cap3d.style.setProperty('--c', col.c); cap3d.style.setProperty('--c2', col.c2); cap3d.style.setProperty('--c3', col.c3);
+  if (YANG) { cap3d.classList.add('plush'); cap3d.style.setProperty('--plush', `url(img/plush/${PLUSH[c.ci]}.webp)`); }
   prize3d.innerHTML = isPrize ? (p.img ? `<img class="photo" src="${p.img}">` : (p.emoji || '🎁')) : '💨';
   prize3d.classList.toggle('hasPhoto', !!(isPrize && p.img));
   document.getElementById('revealTitle').textContent = isPrize ? `${p.name} 당첨!` : '꽝!';
@@ -1105,6 +1135,7 @@ function startRevealPlayer(c) {
   const S = Math.min(W, H) * 0.5;
   cap3d.style.setProperty('--s', S + 'px');
   cap3d.style.setProperty('--c', col.c); cap3d.style.setProperty('--c2', col.c2); cap3d.style.setProperty('--c3', col.c3);
+  if (YANG) { cap3d.classList.add('plush'); cap3d.style.setProperty('--plush', `url(img/plush/${PLUSH[c.ci]}.webp)`); }
   prize3d.innerHTML = ''; prize3d.classList.remove('hasPhoto');
   document.getElementById('revealTitle').textContent = '';
   document.getElementById('revealSub').textContent = '';

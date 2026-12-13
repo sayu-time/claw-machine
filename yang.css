@@ -58,3 +58,9 @@ body.yang .made b { color: var(--green); }
 body.yang #resultScreen .res { background: #fff; color: #3b3127; border: 3px solid var(--green2); box-shadow: 0 16px 40px rgba(120,95,70,.22); }
 body.yang #resultScreen.lose .res { background: #fff; color: #5a4a3a; border-color: #e6dccd; }
 body.yang #resultScreen .resIcon img { background: #faf6ef; }
+
+/* 개봉: 캡슐 대신 잡은 인형이 앞으로 튀어나오고, 그 위로 선물이 등장 */
+body.yang .cap3d.plush .half, body.yang .cap3d.plush .seam { display: none; }
+body.yang .cap3d.plush::before { content: ''; position: absolute; inset: -18%; background: var(--plush) center / contain no-repeat; filter: drop-shadow(0 calc(var(--s) * .05) calc(var(--s) * .06) rgba(90,70,50,.35)); transition: transform .7s cubic-bezier(.3,1.6,.5,1); z-index: 1; }
+body.yang .cap3d.plush.open::before { transform: translateY(34%) scale(.72); }
+body.yang .cap3d.plush .prize3d { z-index: 2; }
