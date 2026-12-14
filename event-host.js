@@ -200,7 +200,8 @@ function confetti() {
   p.className = 'confetti';
   const m = Math.min(innerWidth, innerHeight), w = m * (0.01 + Math.random() * 0.012);
   p.style.width = w + 'px'; p.style.height = w * 1.6 + 'px';
-  p.style.left = Math.random() * innerWidth + 'px';
+  const ar = document.getElementById('announce').getBoundingClientRect(); // QR 쪽은 피해서
+  p.style.left = (ar.width ? ar.left + Math.random() * ar.width : Math.random() * innerWidth) + 'px';
   p.style.background = FX[Math.floor(Math.random() * FX.length)];
   document.body.appendChild(p);
   const rot = (Math.random() - 0.5) * 1440;

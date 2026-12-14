@@ -61,10 +61,10 @@
   /* 오른쪽: 명단 */
   .lists { display: grid; grid-template-rows: 2.2fr 1fr; gap: 1.8vmin; min-height: 0; }
   #winners { list-style: none; margin: 0; padding: 0; overflow: auto; display: flex; flex-direction: column; gap: 1.2vmin; }
-  #winners li { display: flex; align-items: center; gap: 1.6vmin; background: linear-gradient(90deg, rgba(255,212,71,.16), rgba(255,212,71,.03)); border: 1px solid rgba(255,212,71,.18); border-radius: 2vmin; padding: 1.4vmin 2vmin; font-size: clamp(22px, 4.2vmin, 56px); }
-  #winners li:first-child { font-size: clamp(26px, 5.4vmin, 72px); padding: 2vmin 2.4vmin; background: linear-gradient(90deg, rgba(255,212,71,.32), rgba(255,138,61,.1)); border-color: rgba(255,212,71,.55); box-shadow: 0 0 4vmin rgba(255,212,71,.18); }
+  #winners li { display: flex; align-items: center; gap: 1.4vmin; background: linear-gradient(90deg, rgba(255,212,71,.16), rgba(255,212,71,.03)); border: 1px solid rgba(255,212,71,.18); border-radius: 1.6vmin; padding: 1vmin 1.8vmin; font-size: clamp(16px, 2.8vmin, 36px); flex: none; }
+  #winners li:first-child { font-size: clamp(19px, 3.6vmin, 46px); padding: 1.4vmin 2vmin; background: linear-gradient(90deg, rgba(255,212,71,.32), rgba(255,138,61,.1)); border-color: rgba(255,212,71,.55); box-shadow: 0 0 4vmin rgba(255,212,71,.18); }
   #winners li.new { animation: slideIn .6s cubic-bezier(.2,1.4,.4,1); }
-  #winners .th { width: 1.9em; height: 1.9em; border-radius: .35em; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 1em; overflow: hidden; flex: none; }
+  #winners .th { width: 1.7em; height: 1.7em; border-radius: .35em; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 1em; overflow: hidden; flex: none; }
   #winners .th img { width: 100%; height: 100%; object-fit: cover; }
   #winners .who { font-weight: 900; letter-spacing: -0.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #winners .what { color: var(--gold); font-weight: 800; margin-left: auto; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .8em; }
@@ -155,6 +155,16 @@
   #announce .mascot.l { left: 6vw; }
   #announce .mascot.r { right: 6vw; animation-delay: -1.3s; }
   #announce .who { color: #fff; text-shadow: 0 .4vmin 2vmin rgba(0,0,0,.35); }
+  /* 발표는 오른쪽 명단 칸만 덮고, 왼쪽 QR은 계속 찍을 수 있게 */
+  @media (min-aspect-ratio: 1/1) {
+    #announce { left: calc(2vmin + (100vw - 5.8vmin) * 0.46 + 1.8vmin); top: 2vmin; right: 2vmin; bottom: 2vmin; border-radius: 2.4vmin; overflow: hidden; }
+    #announce .ph { width: 30vmin; height: 30vmin; font-size: 18vmin; }
+    #announce .mascot { height: 34vh; top: -1vh; }
+    #announce .mascot.l { left: 2vw; }
+    #announce .mascot.r { right: 2vw; }
+    #announce .who { font-size: clamp(26px, 5.6vmin, 76px); }
+    #announce .what { font-size: clamp(24px, 4.8vmin, 66px); text-align: center; padding: 0 2vmin; }
+  }
   @keyframes yangSwing { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
 
   /* 설정 창 */
@@ -245,7 +255,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
-<script src="net.js?v=202612140957"></script>
-<script src="event-host.js?v=202612140957"></script>
+<script src="net.js?v=202612142218"></script>
+<script src="event-host.js?v=202612142218"></script>
 </body>
 </html>
