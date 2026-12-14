@@ -425,7 +425,7 @@ function plushImgSprite(ci, li) {
   if (spriteCache.has(key)) return spriteCache.get(key);
   const im = getImg(YANG_BALL);
   if (!im) return null;
-  const D = L.R * 2.2, s = Math.ceil(D * DPR + 4);
+  const D = L.R * 2.12, s = Math.ceil(D * DPR + 4);
   const c = document.createElement('canvas'); c.width = c.height = s;
   const g = c.getContext('2d');
   g.drawImage(im, 2, 2, s - 4, s - 4);
