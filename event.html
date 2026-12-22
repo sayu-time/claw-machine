@@ -167,6 +167,24 @@
   }
   @keyframes yangSwing { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
 
+  /* 여러 명 한꺼번에 발표 */
+  #annMany { display: none; }
+  #announce.many .ph, #announce.many .who, #announce.many .what, #announce.many .mascot { display: none; }
+  #announce.many #annMany { display: grid; grid-template-columns: 1fr 1fr; gap: 2vmin; width: 100%; padding: 0 3vmin; }
+  #annMany .one { display: flex; align-items: center; gap: 1.6vmin; min-width: 0; background: #fffdf6; border-radius: 2.2vmin; padding: 1.8vmin; box-shadow: 0 1vmin 4vmin rgba(0,0,0,.25); animation: pop .5s cubic-bezier(.2,1.5,.4,1) backwards; }
+  #annMany .one:nth-child(2n) { animation-delay: .08s; }
+  #annMany .p { flex: none; width: 13vmin; height: 13vmin; border-radius: 1.6vmin; background: #faf6ef; display: flex; align-items: center; justify-content: center; font-size: 8vmin; overflow: hidden; }
+  #annMany .p img { width: 100%; height: 100%; object-fit: contain; }
+  #annMany .t { min-width: 0; display: flex; flex-direction: column; gap: .4vmin; }
+  #annMany b, #annMany i { font-style: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.03em; }
+  #annMany b { font-size: clamp(18px, 3.8vmin, 52px); font-weight: 900; color: #3b3127; }
+  #annMany i { font-size: clamp(14px, 2.6vmin, 36px); font-weight: 800; color: #c27d1c; }
+  #annMany.dense { gap: 1.2vmin !important; }
+  #annMany.dense .one { padding: 1vmin 1.4vmin; }
+  #annMany.dense .p { width: 9.5vmin; height: 9.5vmin; font-size: 6vmin; }
+  #dupTab { position: fixed; inset: 0; z-index: 80; display: none; align-items: center; justify-content: center; text-align: center; background: rgba(251,248,242,.97); font-size: 22px; line-height: 1.8; }
+  #dupTab b { font-size: 30px; color: #2f5d3a; }
+
   /* 설정 창 */
   .sheet { background: #fffdf9; color: #3b3127; }
   .box { background: #f6f1e8; }
@@ -209,7 +227,8 @@
     </section>
   </div>
 
-  <div id="announce"><div class="rays"></div><img class="mascot l" src="img/yang-claw.webp" alt=""><img class="mascot r" src="img/yang-claw.webp" alt=""><div class="ph" id="annPh"></div><div class="who" id="annWho"></div><div class="what" id="annWhat"></div></div>
+  <div id="announce"><div class="rays"></div><img class="mascot l" src="img/yang-claw.webp" alt=""><img class="mascot r" src="img/yang-claw.webp" alt=""><div class="ph" id="annPh"></div><div class="who" id="annWho"></div><div class="what" id="annWhat"></div><div id="annMany"></div></div>
+  <div id="dupTab"><div><b>메인 화면이 이미 다른 탭에 열려 있어요</b><br>결과가 섞이지 않게 한 곳에서만 켜 주세요.<br>다른 탭을 닫으면 이 화면이 자동으로 시작돼요.</div></div>
   <div id="toast"></div>
 
   <div class="modal" id="admin">
@@ -255,7 +274,7 @@
 
 <script src="lib/qrcode.min.js"></script>
 <script src="lib/mqtt.min.js"></script>
-<script src="net.js?v=202612222033"></script>
-<script src="event-host.js?v=202612222033"></script>
+<script src="net.js?v=202612222042"></script>
+<script src="event-host.js?v=202612222042"></script>
 </body>
 </html>

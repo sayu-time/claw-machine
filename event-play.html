@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#fbf8f2">
 <title>강동 청년회 럭키박스 · 뽑기</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap">
-<link rel="stylesheet" href="capsule.css?v=202612222033">
-<link rel="stylesheet" href="yang.css?v=202612222033">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="capsule.css?v=202612222042">
+<link rel="stylesheet" href="yang.css?v=202612222042">
 <style>
   /* 폰: 게임 화면은 위, 조작 버튼은 아래 */
   html, body { touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
@@ -117,7 +117,7 @@
   </div>
 
 <script src="lib/mqtt.min.js"></script>
-<script src="net.js?v=202612222033"></script>
+<script src="net.js?v=202612222042"></script>
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
@@ -203,34 +203,44 @@
   if (saved.result) showResult(saved.result);
 
   // ---------- 네트워크 ----------
-  let net, welcomed = false, drawResolve = null, lastHost = 0;
+  let net, welcomed = false, drawResolve = null;
   function send(m) { if (net) net.send({ ...m, id: devId }); }
-  net = ClawNet.open(room || 'NONE', 'ctl', {
-    onOpen: () => { if (saved.nick && !saved.result && !welcomed) startHello(saved.nick); },
-    onMessage: (m) => {
-      if (m.type === 'board') lastHost = Date.now();
-      if (m.id !== devId) return;
-      lastHost = Date.now();
-      if (m.type === 'welcome') onWelcome(m);
-      if (m.type === 'result' && drawResolve) { const r = { win: m.win, prize: m.prize, nick: m.nick, at: m.at }; drawResolve(r); drawResolve = null; }
-    },
-  });
 
-  let helloTimer;
-  // 메인 화면이 대답할 때까지 2초마다 다시 인사
-  function startHello(nick) {
-    const tryHello = () => { if (!welcomed) send({ type: 'hello', nick }); };
-    clearInterval(helloTimer);
-    tryHello();
-    helloTimer = setInterval(tryHello, 2000);
+  // 대답이 올 때까지 다시 묻기. 간격을 점점 늘리고 흩뜨려서 수백 대가 한꺼번에 몰리지 않게 함.
+  // 두 번 넘게 대답이 없으면 다른 중계 서버도 추가로 붙음.
+  function asker(make) {
+    let t = null, n = 0;
+    const tick = () => {
+      send(make());
+      if (++n > 2) net.widen();
+      t = setTimeout(tick, Math.min(8000, 2000 * Math.pow(1.4, n - 1)) * (0.75 + Math.random() * 0.5));
+    };
+    return { start() { this.stop(); n = 0; tick(); }, stop() { clearTimeout(t); t = null; }, again() { if (t) send(make()); } };
   }
+  const hi = asker(() => ({ type: 'hi' }));                                  // 메인 화면이 있는지 미리 확인
+  const hello = asker(() => ({ type: 'hello', nick: saved.nick }));          // 입장
+  const draw = asker(() => ({ type: 'draw', nick: saved.nick }));            // 결과 요청
+
+  if (room && !saved.result) net = ClawNet.open(room, 'ctl', {
+    onLink: () => { hi.again(); hello.again(); draw.again(); },
+    onMessage: (m) => {
+      if (m.id !== devId) return;
+      hi.stop();
+      if (m.type === 'welcome') onWelcome(m);
+      if (m.type === 'result' && drawResolve) { draw.stop(); const r = { win: m.win, prize: m.prize, nick: m.nick, at: m.at }; const f = drawResolve; drawResolve = null; f(r); net.close(); }
+    },
+  }, { id: devId });
+  if (room && !saved.result) { if (saved.nick) hello.start(); else hi.start(); }
+
+  let slowT;
   function join() {
     const nick = $('nick').value.trim();
     if (!nick) { $('joinErr').textContent = '닉네임을 입력해 주세요'; return; }
     saved.nick = nick; localStorage.setItem(KEY, JSON.stringify(saved));
     $('joinBtn').disabled = true; $('joinBtn').textContent = '연결 중…'; $('joinErr').textContent = '';
-    startHello(nick);
-    setTimeout(() => { if (!welcomed) { $('joinErr').textContent = '메인 화면을 찾는 중이에요. 메인 화면이 켜져 있는지 확인해 주세요.'; } }, 7000);
+    hi.stop(); hello.start();
+    clearTimeout(slowT);
+    slowT = setTimeout(() => { if (!welcomed) { $('joinErr').textContent = '접속이 몰려 연결 중이에요. 이 화면을 그대로 두면 자동으로 입장돼요.'; } }, 7000);
   }
   $('joinBtn').onclick = join;
   $('nick').addEventListener('keydown', (e) => { if (e.key === 'Enter') join(); });
@@ -238,10 +248,10 @@
 
   function onWelcome(m) {
     if (welcomed) return;
-    welcomed = true; clearInterval(helloTimer);
+    welcomed = true; hello.stop(); clearTimeout(slowT); $('joinErr').textContent = '';
     $('joinBtn').disabled = false; $('joinBtn').textContent = '입장하기';
     if (m.nick) { saved.nick = m.nick; localStorage.setItem(KEY, JSON.stringify(saved)); }
-    if (m.status === 'done' && m.result) { saved.result = m.result; localStorage.setItem(KEY, JSON.stringify(saved)); showResult(m.result); return; }
+    if (m.status === 'done' && m.result) { saved.result = m.result; localStorage.setItem(KEY, JSON.stringify(saved)); showResult(m.result); net.close(); return; }
     if (m.status === 'closed') { welcomed = false; $('joinErr').textContent = '지금은 참여할 수 없어요 (행사 시작 전이거나 마감됐어요)'; return; }
     if (m.status === 'full') { welcomed = false; $('joinErr').textContent = '선물이 모두 소진됐어요. 참여해 주셔서 감사해요!'; return; }
     $('joinScreen').classList.add('hide');
@@ -258,8 +268,7 @@
       caught = true; setPad(false);
       return new Promise((resolve) => {
         drawResolve = (r) => { saved.result = r; localStorage.setItem(KEY, JSON.stringify(saved)); resolve(r); };
-        const ask = () => { if (!drawResolve) return; send({ type: 'draw', nick: saved.nick }); setTimeout(ask, 2500); };
-        ask();
+        draw.start();
       });
     },
     onDone(r) { showResult(r); },
@@ -288,10 +297,8 @@
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => gb.addEventListener(t, () => gb.classList.remove('on')));
   document.addEventListener('contextmenu', (e) => e.preventDefault());
 
-  // 살아있다는 신호
-  setInterval(() => { if (welcomed && !saved.result) send({ type: 'ping' }); }, 4000);
 })();
 </script>
-<script src="game.js?v=202612222033"></script>
+<script src="game.js?v=202612222042"></script>
 </body>
 </html>
