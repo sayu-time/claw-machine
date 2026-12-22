@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>관리 창 · 강동 청년회 럭키박스</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  :root { --bg: #f6f1e8; --panel: #fffdf9; --line: #e3d8c7; --text: #3b3127; --muted: #75675a; --green: #3f6d3b; --red: #b8323f; --gold: #8f5a0c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 'Pretendard Variable', Pretendard, 'Noto Sans KR', system-ui, sans-serif; letter-spacing: -.01em; }
+  button, input, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid #97b884; outline-offset: 2px; }
+  header { position: sticky; top: 0; z-index: 10; background: var(--panel); border-bottom: 1px solid var(--line); }
+  .top { max-width: 1240px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  h1 { font-size: 20px; margin: 0 auto 0 0; color: #2f5d3a; }
+  .chip { font-size: 14px; font-weight: 700; padding: 6px 12px; border-radius: 99px; background: #e5eedf; color: var(--green); }
+  .chip.bad { background: #f9e1e2; color: var(--red); }
+  main { max-width: 1240px; margin: 0 auto; padding: 18px 20px 110px; }
+  .btn { font-weight: 700; font-size: 15px; border: 0; border-radius: 11px; padding: 10px 16px; min-height: 44px; cursor: pointer; background: var(--green); color: #fff; }
+  .btn.ghost { background: #ece5d9; color: var(--text); }
+  .btn.danger { background: var(--red); color: #fff; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  #offline { background: #fff3d6; border: 1px solid #e6c67c; border-radius: 16px; padding: 18px; margin-bottom: 18px; display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  #offline b { font-size: 18px; }
+  [hidden] { display: none !important; }
+  .stats { display: grid; grid-template-columns: repeat(5, 1fr); background: var(--panel); border: 1px solid var(--line); border-radius: 16px; margin-bottom: 16px; }
+  .stats div { padding: 12px 18px; border-left: 1px solid var(--line); }
+  .stats div:first-child { border: 0; }
+  .stats b { display: block; font-size: 30px; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .stats span { font-size: 14px; color: var(--muted); }
+  .tabs { display: flex; gap: 6px; border-bottom: 2px solid var(--line); margin-bottom: 18px; }
+  .tabs button { border: 0; background: none; font-size: 17px; font-weight: 700; padding: 10px 18px; cursor: pointer; color: var(--muted); border-bottom: 3px solid transparent; margin-bottom: -2px; }
+  .tabs [aria-selected=true] { color: var(--green); border-color: var(--green); }
+  .cols { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+  .box { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+  .stack { display: grid; gap: 18px; }
+  h2 { font-size: 18px; margin: 0 0 12px; }
+  .hint { font-size: 14px; color: var(--muted); }
+  .rowf { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  input[type=text], input[type=search], input[type=number], textarea { background: #fff; border: 1px solid #cdbfab; border-radius: 9px; padding: 9px 11px; }
+  input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--green); }
+  label { display: inline-flex; align-items: center; gap: 8px; }
+
+  #winList { margin-top: 12px; max-height: calc(100vh - 380px); min-height: 220px; overflow: auto; border-top: 1px solid var(--line); }
+  .w { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 62px 124px; gap: 12px; align-items: center; padding: 8px 4px; border-bottom: 1px solid var(--line); }
+  .w b, .w span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .w b { font-size: 17px; }
+  .w .tm { color: var(--muted); font-size: 14px; }
+  .w button { border: 2px solid var(--green); background: #fff; color: var(--green); border-radius: 10px; min-height: 42px; font-weight: 700; font-size: 15px; cursor: pointer; }
+  .w.given b, .w.given span { color: var(--muted); }
+  .w.given button { background: #e5eedf; border-color: transparent; }
+  .empty { padding: 28px 4px; color: var(--muted); }
+  .st { padding: 9px 0; border-top: 1px solid var(--line); display: grid; gap: 5px; }
+  .st:first-child { border: 0; padding-top: 0; }
+  .st div { display: flex; justify-content: space-between; gap: 10px; }
+  .st.out { color: var(--red); }
+  meter { width: 100%; height: 12px; }
+
+  .themes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .themes label { flex-direction: column; padding: 10px; border: 3px solid var(--line); border-radius: 14px; background: #fff; cursor: pointer; text-align: center; font-weight: 700; font-size: 15px; }
+  .themes label:has(:checked) { border-color: var(--green); }
+  .themes label:has(:focus-visible) { outline: 3px solid #97b884; }
+  .themes input { position: absolute; opacity: 0; pointer-events: none; }
+  .themes img { height: 96px; max-width: 100%; object-fit: contain; }
+  #ratio { flex: 1; min-width: 180px; accent-color: var(--green); }
+  #ratioVal { min-width: 54px; text-align: right; font-size: 20px; }
+  .calc { background: #e9f0e3; border-radius: 10px; padding: 11px 13px; font-size: 15px; line-height: 1.7; margin: 12px 0; }
+  .calc .no { color: var(--red); font-weight: 700; }
+  .prow { display: grid; grid-template-columns: 84px minmax(0, 1fr) 84px 44px; gap: 10px; align-items: start; padding: 12px 0; border-top: 1px solid var(--line); }
+  .prow .thumb { width: 84px; height: 84px; border-radius: 10px; border: 1px dashed #bfae97; background: #fff; font-size: 32px; padding: 0; overflow: hidden; cursor: pointer; }
+  .prow .thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .prow .info { display: grid; gap: 7px; }
+  .prow .info > input, .prow .qty input { width: 100%; }
+  .prow .qty { font-size: 13px; color: var(--muted); }
+  .prow .qty input { font-size: 16px; color: var(--text); }
+  .prow .del { width: 44px; height: 44px; border: 0; border-radius: 10px; background: #f9e1e2; color: var(--red); cursor: pointer; font-weight: 700; }
+  .link { border: 0; background: none; color: var(--red); text-decoration: underline; cursor: pointer; padding: 0; font-size: 14px; }
+  #saveBar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9; background: #fff3d6; border-top: 1px solid #e6c67c; }
+  #saveBar .top { justify-content: flex-end; }
+  #saveBar b { margin-right: auto; }
+  #toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: #2f3b2c; color: #fff; padding: 11px 20px; border-radius: 12px; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 20; max-width: 90vw; }
+  #toast.show { opacity: 1; }
+  #toast.bad { background: var(--red); }
+  @media (max-width: 860px) { .cols { grid-template-columns: minmax(0, 1fr); } #winList { max-height: none; } }
+  @media (max-width: 560px) { .stats { grid-template-columns: repeat(3, 1fr); } .w { grid-template-columns: minmax(0, 1fr) 112px; } .w .tm { display: none; } .w .pz { grid-row: 2; } .w button { grid-column: 2; grid-row: 1 / 3; } .prow { grid-template-columns: 64px minmax(0, 1fr) 64px; } .prow .thumb { width: 64px; height: 64px; } .prow .del { grid-column: 3; } }
+</style>
+</head>
+<body>
+<header><div class="top">
+  <h1>럭키박스 관리 창</h1>
+  <span class="chip bad" id="linkChip" role="status">연결 확인 중</span>
+  <button class="btn" id="openBtn" disabled>참여 잠시 멈추기</button>
+</div></header>
+<main>
+  <div id="offline" hidden>
+    <div><b>행사장 화면이 꺼져 있어요</b><br><span class="hint">추첨은 행사장 화면이 맡아요. 이 컴퓨터의 같은 브라우저에서 열고, 행사 내내 켜 두세요.</span></div>
+    <button class="btn" id="openBoard">행사장 화면 열기</button>
+  </div>
+  <div id="body" hidden>
+    <div class="stats">
+      <div><b id="sJoined">0</b><span>입장</span></div>
+      <div><b id="sPlayed">0</b><span>뽑기 완료</span></div>
+      <div><b id="sWin">0</b><span>당첨</span></div>
+      <div><b id="sGiven">0</b><span>선물 전달</span></div>
+      <div><b id="sLeft">0</b><span>남은 선물</span></div>
+    </div>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tabRun" aria-controls="paneRun" aria-selected="true">진행</button>
+      <button role="tab" id="tabSet" aria-controls="paneSet" aria-selected="false">설정</button>
+    </div>
+
+    <div id="paneRun" role="tabpanel" aria-labelledby="tabRun" class="cols">
+      <section class="box">
+        <h2>당첨자와 선물 전달</h2>
+        <div class="rowf">
+          <input type="search" id="q" placeholder="닉네임이나 선물 찾기" aria-label="닉네임이나 선물 찾기" style="flex:1;min-width:160px">
+          <label><input type="checkbox" id="onlyLeft"> 아직 안 준 사람만</label>
+        </div>
+        <div id="winList"></div>
+      </section>
+      <div class="stack">
+        <section class="box"><h2>남은 선물</h2><div id="stock"></div></section>
+        <section class="box"><h2>명단</h2>
+          <button class="btn ghost" id="csvBtn">명단 내보내기 (CSV)</button>
+          <p class="hint" style="margin:8px 0 0">모든 참여자의 결과와 선물 전달 여부가 담겨요.</p>
+        </section>
+      </div>
+    </div>
+
+    <div id="paneSet" role="tabpanel" aria-labelledby="tabSet" class="cols" hidden>
+      <section class="box">
+        <h2>선물</h2>
+        <div class="hint" style="margin-bottom:12px">그림 칸을 누르면 사진을 넣을 수 있어요.</div>
+        <div id="plist"></div>
+        <button class="btn ghost" id="addP">＋ 선물 추가</button>
+      </section>
+      <div class="stack">
+        <section class="box"><h2>당첨 비율</h2>
+          <div class="rowf"><label>예상 참여 인원 <input type="number" id="expected" min="1" max="9999" style="width:100px"></label></div>
+          <div class="rowf" style="margin-top:10px"><label><input type="checkbox" id="autoExp"> 더 많이 오면 자동으로 늘리기</label></div>
+          <div class="rowf" style="margin-top:10px"><label for="ratio">당첨 비율</label><input type="range" id="ratio" min="0" max="100"><b id="ratioVal"></b></div>
+          <div class="calc" id="calc"></div>
+        </section>
+        <section class="box"><h2>화면 테마</h2>
+          <div class="themes">
+            <label><input type="radio" name="theme" value=""><img src="img/yang-claw.webp" alt="">기본 양양이</label>
+            <label><input type="radio" name="theme" value="xmas"><img src="img/xmas-scene.webp" alt="">크리스마스</label>
+          </div>
+          <p class="hint" style="margin:10px 0 0">폰은 저장한 뒤 새로 QR을 찍은 사람부터 바뀌어요.</p>
+        </section>
+        <section class="box"><h2>새 행사 시작</h2>
+          <p class="hint" style="margin:0 0 10px">명단과 결과를 모두 지우고 QR을 바꿔요. 선물 목록은 남고 수량은 처음으로 돌아가요.</p>
+          <button class="btn danger" id="resetBtn">명단 지우고 새로 시작</button>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+<div id="saveBar" hidden><div class="top"><b>저장하지 않은 변경이 있어요</b><button class="btn ghost" id="undoBtn">되돌리기</button><button class="btn" id="saveBtn">저장</button></div></div>
+<div id="toast" role="status"></div>
+<input type="file" id="filePick" accept="image/*" hidden>
+<script src="event-core.js?v=202612222102"></script>
+<script src="event-admin.js?v=202612222102"></script>
+</body>
+</html>

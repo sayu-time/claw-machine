@@ -89,33 +89,6 @@
   #toast { position: fixed; left: 50%; bottom: 4vmin; transform: translate(-50%, 20px); opacity: 0; background: rgba(30,30,38,.95); border: 1px solid var(--line); padding: 1.4vmin 3vmin; border-radius: 99px; font-size: clamp(15px, 2.2vmin, 26px); font-weight: 700; transition: all .3s; z-index: 40; }
   #toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-  /* 설정 */
-  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.7); display: none; align-items: center; justify-content: center; z-index: 60; padding: 16px; }
-  .modal.show { display: flex; }
-  .sheet { background: #1b1b22; border: 1px solid var(--line); border-radius: 22px; padding: 22px; width: min(860px, 100%); max-height: 94vh; overflow: auto; display: flex; flex-direction: column; gap: 14px; }
-  .sheet h3 { margin: 0; font-size: 22px; }
-  .sheet h4 { margin: 6px 0 0; font-size: 16px; color: var(--lime); }
-  .box { background: rgba(255,255,255,.05); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
-  .rowf { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-  .rowf label { font-size: 14px; color: #ccc; }
-  input[type=number], input[type=text], textarea { font: inherit; font-size: 15px; padding: 8px 10px; border-radius: 10px; border: 0; background: #fff; color: #222; }
-  input[type=range] { flex: 1; min-width: 200px; accent-color: var(--lime); }
-  .calc { font-size: 14px; color: #ddd; line-height: 1.7; background: rgba(182,242,74,.08); border-radius: 10px; padding: 10px 12px; }
-  .calc b { color: var(--lime); }
-  .btn { font: inherit; font-size: 15px; font-weight: 700; border: 0; border-radius: 12px; padding: 10px 16px; cursor: pointer; background: var(--lime); color: #1a2a05; }
-  .btn.ghost { background: #2e2e38; color: #eee; }
-  .btn.danger { background: #ff5f5f; color: #fff; }
-  .prow { display: grid; grid-template-columns: 90px 1fr 70px 40px; gap: 10px; align-items: center; background: rgba(255,255,255,.04); padding: 8px; border-radius: 12px; }
-  .prow .thumb { width: 90px; height: 70px; border-radius: 10px; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 32px; overflow: hidden; cursor: pointer; position: relative; }
-  .prow .thumb img { width: 100%; height: 100%; object-fit: contain; }
-  .prow .thumb::after { content: '📷'; position: absolute; right: 3px; bottom: 2px; font-size: 14px; }
-  .prow .info { display: flex; flex-direction: column; gap: 6px; }
-  .prow .del { background: #ff5f5f; color: #fff; border: 0; border-radius: 10px; padding: 8px; cursor: pointer; }
-  .prow textarea { font-size: 13px; resize: vertical; }
-  .hint { font-size: 13px; color: var(--muted); line-height: 1.5; }
-  .actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
-  .actions .l { margin-right: auto; display: flex; gap: 8px; flex-wrap: wrap; }
-
   @media (max-aspect-ratio: 1/1) {
     body { overflow: auto; }
     .wrap { grid-template-columns: 1fr; grid-template-rows: auto; height: auto; }
@@ -185,25 +158,13 @@
   #dupTab { position: fixed; inset: 0; z-index: 80; display: none; align-items: center; justify-content: center; text-align: center; background: rgba(251,248,242,.97); font-size: 22px; line-height: 1.8; }
   #dupTab b { font-size: 30px; color: #2f5d3a; }
 
-  .themes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .themes label { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px; border: 3px solid #e6dccd; border-radius: 14px; background: #fff; cursor: pointer; text-align: center; font-size: 15px; }
-  .themes label:has(:checked) { border-color: #4f7d4a; }
-  .themes label:has(:focus-visible) { outline: 3px solid #97b884; }
-  .themes input { position: absolute; opacity: 0; pointer-events: none; }
-  .themes img { height: 110px; max-width: 100%; object-fit: contain; border-radius: 8px; }
-
-  /* 설정 창 */
-  .sheet { background: #fffdf9; color: #3b3127; }
-  .box { background: #f6f1e8; }
-  .rowf label { color: #5a4a3a; }
-  input[type=number], input[type=text], textarea { border: 1px solid #e6dccd; }
-  .calc { background: rgba(151,184,132,.18); color: #3b3127; }
-  .btn { background: #4f7d4a; color: #fff; }
-  .btn.ghost { background: #ece5d9; color: #3b3127; }
-  .prow { background: #f6f1e8; }
+  /* 마우스를 움직일 때만 보이는 버튼 */
+  #tools { position: fixed; top: 2vmin; right: 2vmin; z-index: 70; display: flex; gap: 8px; padding: 8px; border-radius: 99px; background: rgba(60,48,36,.55); opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; }
+  body.awake #tools, #tools:has(:focus-visible) { opacity: 1; visibility: visible; }
+  body:not(.awake) { cursor: none; }
   @media (max-aspect-ratio: 1/1) { .pileBand { height: 22vw; } }
 </style>
-<link rel="stylesheet" href="xmas.css?v=202612222054">
+<link rel="stylesheet" href="xmas.css?v=202612222102">
 </head>
 <body class="board">
   <div id="snow"></div>
@@ -213,7 +174,6 @@
       <div class="hdrRight">
         <span class="state open" id="stateBadge">참여 가능</span>
         <span class="made">made by <b>기획문화부</b></span>
-        <button class="gear" id="openAdmin">⚙️ 관리</button>
       </div>
     </header>
 
@@ -237,62 +197,15 @@
   </div>
 
   <div id="announce"><div class="rays"></div><img class="mascot l" src="img/yang-claw.webp" alt=""><img class="mascot r" src="img/yang-claw.webp" alt=""><div class="ph" id="annPh"></div><div class="who" id="annWho"></div><div class="what" id="annWhat"></div><div id="annMany"></div></div>
-  <div id="dupTab"><div><b>메인 화면이 이미 다른 탭에 열려 있어요</b><br>결과가 섞이지 않게 한 곳에서만 켜 주세요.<br>다른 탭을 닫으면 이 화면이 자동으로 시작돼요.</div></div>
+  <div id="dupTab"><div><b>행사장 화면이 이미 다른 창에 열려 있어요</b><br>결과가 섞이지 않게 한 곳에서만 켜 주세요.<br>다른 탭을 닫으면 이 화면이 자동으로 시작돼요.</div></div>
   <div id="toast"></div>
+  <div id="tools"><button class="gear" id="fullBtn">⛶ 전체 화면</button><button class="gear" id="openAdmin">⚙️ 관리 창</button></div>
 
-  <div class="modal" id="admin">
-    <div class="sheet">
-      <h3>⚙️ 행사 관리</h3>
-
-      <h4>화면 테마</h4>
-      <div class="box">
-        <div class="themes">
-          <label><input type="radio" name="theme" value=""><img src="img/yang-claw.webp" alt=""><b>기본 양양이</b></label>
-          <label><input type="radio" name="theme" value="xmas"><img src="img/xmas-scene.webp" alt=""><b>크리스마스 · 양양이의 생일파티</b></label>
-        </div>
-        <div class="hint">메인 화면은 저장하면 바로 바뀌고, 폰은 저장한 뒤 새로 QR을 찍은 사람부터 바뀌어요. 명단과 결과는 그대로예요.</div>
-      </div>
-
-      <h4>당첨 비율</h4>
-      <div class="box">
-        <div class="rowf">
-          <label>예상 참여 인원</label><input type="number" id="expected" min="1" max="9999" style="width:100px">
-          <label><input type="checkbox" id="autoExp"> 실제 입장 인원이 더 많으면 자동으로 늘리기</label>
-        </div>
-        <div class="rowf">
-          <label>당첨 비율</label><input type="range" id="ratio" min="0" max="100" step="1"><b id="ratioVal" style="min-width:52px;text-align:right"></b>
-        </div>
-        <div class="calc" id="calc"></div>
-        <div class="hint">당첨자 수 = 기준 인원 × 당첨 비율 (선물 수량보다 많을 수 없어요). 남은 당첨 자리 ÷ 아직 안 뽑은 인원으로 매번 확률을 다시 계산해서, 끝까지 비율이 맞도록 나눠요. 비율과 인원은 행사 도중에도 바꿀 수 있어요.</div>
-      </div>
-
-      <h4>선물</h4>
-      <div class="hint">사진을 누르면 사진을 넣을 수 있어요. 수량을 바꾸면 남은 개수도 함께 바뀌어요.</div>
-      <div id="plist" style="display:flex;flex-direction:column;gap:8px"></div>
-      <div><button class="btn ghost" id="addP">＋ 선물 추가</button></div>
-
-      <h4>행사 진행</h4>
-      <div class="box">
-        <div class="rowf">
-          <label><input type="checkbox" id="openChk"> 참여 받기 (끄면 새로 뽑을 수 없어요)</label>
-        </div>
-        <div class="rowf">
-          <button class="btn ghost" id="csvBtn">명단 내보내기 (CSV)</button>
-          <button class="btn danger" id="resetBtn">새 행사 시작 (명단·결과 초기화, QR 바뀜)</button>
-        </div>
-      </div>
-
-      <div class="actions">
-        <button class="btn ghost" id="closeAdmin">취소</button>
-        <button class="btn" id="saveAdmin">저장</button>
-      </div>
-    </div>
-  </div>
-  <input type="file" id="filePick" accept="image/*" hidden>
 
 <script src="lib/qrcode.min.js"></script>
 <script src="lib/mqtt.min.js"></script>
-<script src="net.js?v=202612222054"></script>
-<script src="event-host.js?v=202612222054"></script>
+<script src="net.js?v=202612222102"></script>
+<script src="event-core.js?v=202612222102"></script>
+<script src="event-host.js?v=202612222102"></script>
 </body>
 </html>

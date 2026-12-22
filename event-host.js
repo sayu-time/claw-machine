@@ -1,14 +1,14 @@
-// ===================== 강동 청년회 럭키박스 · 단체 이벤트 (메인 게시판) =====================
+// ===================== 강동 청년회 럭키박스 · 단체 이벤트 (행사장 화면) =====================
 // - 폰(event-play.html)은 닉네임으로 입장 → 자기 폰에서 뽑기 1회
 // - 당첨/꽝은 여기서 결정: "남은 당첨 자리 ÷ 아직 안 뽑은 인원" 확률로 뽑아서 목표 비율에 맞춤
 // - 모든 상태는 이 브라우저에 저장 (새로고침해도 유지)
+// - 설정은 같은 브라우저의 관리 창(event-admin.html)에서 BroadcastChannel로 받음
 (() => {
 'use strict';
 const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const { esc, pid, mergePrizes } = LBCore;
 const KEY = 'lb.event.v1';
 const newRoom = () => 'E' + Array.from({ length: 7 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
-const pid = () => 'p' + Math.random().toString(36).slice(2, 9);
 
 const DEFAULT = () => ({
   room: newRoom(), open: true, expected: 400, autoExp: true, ratio: 40,
@@ -27,11 +27,11 @@ if (!S || !S.room) S = DEFAULT();
 try { const im = JSON.parse(localStorage.getItem(KEY + '.img')) || {}; S.prizes.forEach(p => { p.img = p.img || im[p.id] || ''; }); } catch {}
 function persist() {
   try { localStorage.setItem(KEY, JSON.stringify({ ...S, prizes: S.prizes.map(p => ({ ...p, img: '' })) })); }
-  catch { toast('⚠ 저장 공간이 부족해요'); }
+  catch { warn('⚠ 저장 공간이 부족해요'); }
 }
 function persistImages() {
   try { localStorage.setItem(KEY + '.img', JSON.stringify(Object.fromEntries(S.prizes.filter(p => p.img).map(p => [p.id, p.img])))); return true; }
-  catch { toast('⚠ 저장 공간이 부족해요 (사진 크기를 줄여주세요)'); return false; }
+  catch { warn('⚠ 저장 공간이 부족해요 (사진 크기를 줄여주세요)'); return false; }
 }
 // 폰으로 보낼 작은 사진 (약 30KB). 화면 표시용은 주소만 돌려쓰는 blob URL
 const thumbs = {}, urls = {};
@@ -58,20 +58,7 @@ persist();
 // 계산
 // ------------------------------------------------------------------
 const players = () => Object.entries(S.players).map(([id, p]) => ({ id, ...p }));
-function stats() {
-  const ps = players();
-  const joined = ps.length;
-  const done = ps.filter(p => p.result);
-  const wins = done.filter(p => p.result.win).length;
-  const totalStock = S.prizes.reduce((n, p) => n + p.total, 0);
-  const stockLeft = S.prizes.reduce((n, p) => n + p.left, 0);
-  const base = S.autoExp ? Math.max(S.expected, joined) : Math.max(S.expected, done.length + 1);
-  const target = Math.min(totalStock, Math.round(base * S.ratio / 100));
-  const slots = Math.max(0, Math.min(stockLeft, target - wins));
-  const remain = Math.max(1, base - done.length);
-  const p = Math.min(1, slots / remain);
-  return { joined, played: done.length, wins, totalStock, stockLeft, base, target, slots, remain, p };
-}
+const stats = () => LBCore.stats(S);
 
 // 다음 사람의 결과 결정
 function decide() {
@@ -149,7 +136,7 @@ function onMessage(m, reply) {
 let linkN = 0, linkAll = 0;
 function connect() {
   net = ClawNet.open(S.room, 'host', {
-    onLinks: (n, all) => { linkN = n; linkAll = all; renderBadge(); },
+    onLinks: (n, all) => { linkN = n; linkAll = all; renderBadge(); pushState(); },
     onMessage,
   });
 }
@@ -183,6 +170,7 @@ function render(newId) {
 }
 const MAX_WIN = 60, MAX_LOSE = 150;   // 화면에는 최근 사람만 (전체는 CSV로)
 function paint() {
+  pushState();
   const st = stats();
   $('sJoined').textContent = st.joined;
   $('sPlayed').textContent = st.played;
@@ -286,121 +274,64 @@ let toastT;
 function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2600); }
 
 // ------------------------------------------------------------------
-// 관리 (설정)
+// 관리 창과 연결 (같은 PC·같은 브라우저 안에서만 오감, 인터넷을 거치지 않음)
 // ------------------------------------------------------------------
-let draft = null, pickFor = -1;
-function openAdmin() {
-  draft = { expected: S.expected, autoExp: S.autoExp, ratio: S.ratio, open: S.open, prizes: structuredClone(S.prizes) };
-  $('expected').value = draft.expected; $('autoExp').checked = draft.autoExp;
-  $('ratio').value = draft.ratio; $('openChk').checked = draft.open;
-  document.querySelectorAll('[name=theme]').forEach(r => { r.checked = r.value === (S.theme || ''); });
-  renderPList(); renderCalc();
-  $('admin').classList.add('show');
+let ctl = null;
+function warn(t) { toast(t); if (ctl) ctl.postMessage({ t: 'note', msg: t }); }
+function pushState() {
+  if (ctl) ctl.postMessage({ t: 'state', S: { ...S, prizes: S.prizes.map(p => ({ ...p, img: '' })) }, link: [linkN, linkAll] });
 }
-function renderCalc() {
-  draft.expected = Math.max(1, Number($('expected').value) || 1);
-  draft.autoExp = $('autoExp').checked;
-  draft.ratio = Number($('ratio').value);
-  $('ratioVal').textContent = draft.ratio + '%';
-  // 저장 전 값으로 미리 계산
-  const keep = { expected: S.expected, autoExp: S.autoExp, ratio: S.ratio, prizes: S.prizes };
-  Object.assign(S, { expected: draft.expected, autoExp: draft.autoExp, ratio: draft.ratio, prizes: previewPrizes() });
-  const st = stats();
-  Object.assign(S, keep);
-  $('calc').innerHTML = `기준 인원 <b>${st.base}명</b> (입장 ${st.joined}명) × ${draft.ratio}% → 목표 당첨자 <b>${st.target}명</b> (선물 ${st.totalStock}개)<br>
-    지금까지 뽑음 ${st.played}명 · 당첨 ${st.wins}명 · 남은 당첨 자리 <b>${st.slots}</b> · 아직 안 뽑은 인원 ${st.remain}명<br>
-    👉 다음 사람의 당첨 확률 <b>${Math.round(st.p * 100)}%</b>`
-    + (draft.expected * draft.ratio / 100 > st.totalStock + 0.5 ? `<br>⚠ ${draft.expected}명의 ${draft.ratio}%면 ${Math.round(draft.expected * draft.ratio / 100)}개가 필요한데 선물은 ${st.totalStock}개예요. 선물 수량을 늘리거나 비율을 낮춰 주세요.` : '');
-}
-function previewPrizes() {
-  return draft.prizes.map(p => {
-    const old = S.prizes.find(o => o.id === p.id);
-    const given = old ? old.total - old.left : 0;
-    return { ...p, total: Math.max(0, p.total), left: Math.max(0, p.total - given) };
-  });
-}
-function renderPList() {
-  const list = $('plist');
-  list.innerHTML = '';
-  draft.prizes.forEach((p, i) => {
-    const old = S.prizes.find(o => o.id === p.id);
-    const given = old ? old.total - old.left : 0;
-    const row = document.createElement('div');
-    row.className = 'prow';
-    row.innerHTML = `
-      <div class="thumb" title="사진 넣기">${p.img ? `<img src="${p.img}">` : esc(p.emoji || '🎁')}</div>
-      <div class="info">
-        <input type="text" data-k="name" value="${esc(p.name)}" placeholder="선물 이름" maxlength="24">
-        <textarea data-k="desc" rows="1" placeholder="설명 (당첨 화면에 표시)" maxlength="80">${esc(p.desc || '')}</textarea>
-        <div class="hint">${given ? `이미 ${given}개 나감` : ''} ${p.img ? '<a href="#" class="unpick" style="color:#ff8a8a">사진 빼기</a>' : ''} <input type="text" data-k="emoji" value="${esc(p.emoji || '')}" maxlength="4" style="width:56px" title="사진 없을 때 이모지"></div>
-      </div>
-      <input type="number" data-k="total" min="0" max="999" value="${p.total}" title="전체 수량">
-      <button class="del" title="삭제">✕</button>`;
-    row.querySelector('.thumb').onclick = () => { pickFor = i; $('filePick').value = ''; $('filePick').click(); };
-    const un = row.querySelector('.unpick'); if (un) un.onclick = (e) => { e.preventDefault(); p.img = ''; renderPList(); };
-    row.querySelectorAll('[data-k]').forEach(inp => inp.oninput = () => {
-      const k = inp.dataset.k;
-      p[k] = k === 'total' ? Math.max(given, Math.min(999, Number(inp.value) || 0)) : inp.value;
-      if (k === 'total') renderCalc();
-    });
-    row.querySelector('.del').onclick = () => {
-      if (given && !confirm('이미 나간 선물이에요. 그래도 목록에서 뺄까요? (당첨 명단은 남아요)')) return;
-      draft.prizes.splice(i, 1); renderPList(); renderCalc();
-    };
-    list.appendChild(row);
-  });
-}
-$('filePick').onchange = () => {
-  const f = $('filePick').files[0];
-  if (!f || pickFor < 0) return;
-  const rd = new FileReader();
-  rd.onload = () => {
-    const im = new Image();
-    im.onload = () => {
-      const max = 640, k = Math.min(1, max / Math.max(im.width, im.height));
-      const c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
-      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height);
-      draft.prizes[pickFor].img = c.toDataURL('image/jpeg', 0.86);
-      renderPList();
-    };
-    im.src = rd.result;
+function pushImages() { if (ctl) ctl.postMessage({ t: 'img', img: Object.fromEntries(S.prizes.filter(p => p.img).map(p => [p.id, p.img])) }); }
+const COMMANDS = {
+  hello() { pushImages(); pushState(); },
+  ping() {},
+  open(m) { S.open = !!m.on; persist(); render(); return S.open ? '참여를 다시 받아요' : '참여를 잠시 멈췄어요'; },
+  give(m) {
+    const r = S.players[m.id] && S.players[m.id].result;
+    if (!r || !r.win) return;
+    if (m.on) r.given = Date.now(); else delete r.given;
+    persist(); pushState();
+  },
+  save(m) {
+    const c = m.cfg;
+    S.expected = Math.max(1, Math.min(9999, Math.floor(Number(c.expected)) || 1));
+    S.autoExp = !!c.autoExp;
+    S.ratio = Math.max(0, Math.min(100, Number(c.ratio) || 0));
+    S.theme = c.theme === 'xmas' ? 'xmas' : '';
+    S.prizes = mergePrizes(S.prizes, c.prizes);
+    applyTheme(); setupQR();
+    persist(); const ok = persistImages();
+    makeThumbs(); render(); pushImages(); pushState();
+    return ok ? '저장했어요 · 행사장 화면에 반영됐어요' : '저장했지만 사진은 용량이 커서 새로고침하면 사라져요';
+  },
+  reset() {
+    S.players = {};
+    S.room = newRoom();
+    S.prizes.forEach(p => { p.left = p.total; });
+    persist();
+    setTimeout(() => location.reload(), 150);
+    return '새 행사를 시작했어요 · QR이 바뀌었어요';
+  },
+};
+function openControl() {
+  if (!window.BroadcastChannel) return;
+  ctl = new BroadcastChannel(LBCore.CHANNEL);
+  ctl.onmessage = ({ data: m }) => {
+    if (!m || !m.rid || !Object.hasOwn(COMMANDS, m.t)) return;
+    let msg, ok = true;
+    try { msg = COMMANDS[m.t](m); } catch (e) { ok = false; msg = '처리하지 못했어요: ' + e.message; }
+    ctl.postMessage({ t: 'ack', rid: m.rid, ok, msg });
   };
-  rd.readAsDataURL(f);
-};
-['expected', 'autoExp', 'ratio'].forEach(id => $(id).addEventListener('input', renderCalc));
-$('openAdmin').onclick = openAdmin;
-$('closeAdmin').onclick = () => $('admin').classList.remove('show');
-$('addP').onclick = () => { draft.prizes.push({ id: pid(), name: '새 선물', emoji: '🎁', img: '', desc: '', total: 1, left: 1 }); renderPList(); renderCalc(); };
-$('saveAdmin').onclick = () => {
-  renderCalc();
-  S.expected = draft.expected; S.autoExp = draft.autoExp; S.ratio = draft.ratio; S.open = $('openChk').checked;
-  S.prizes = previewPrizes().filter(p => String(p.name).trim());
-  S.theme = document.querySelector('[name=theme]:checked').value;
-  applyTheme(); setupQR();
-  persist(); persistImages(); makeThumbs(); render();
-  $('admin').classList.remove('show');
-  toast('저장했어요');
-};
-$('csvBtn').onclick = () => {
-  const rows = [['닉네임', '결과', '선물', '시간']];
-  players().sort((a, b) => a.at - b.at).forEach(p => {
-    const r = p.result;
-    rows.push([p.nick, r ? (r.win ? '당첨' : '꽝') : '미참여', r && r.win ? r.name : '', r ? new Date(r.at).toLocaleString('ko-KR') : '']);
-  });
-  const csv = '﻿' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-  a.download = `럭키박스_명단_${new Date().toISOString().slice(0, 10)}.csv`;
-  a.click();
-};
-$('resetBtn').onclick = () => {
-  if (!confirm('명단과 결과를 모두 지우고 새 행사를 시작할까요?\n(선물 목록은 그대로, 수량은 처음으로 돌아가고 QR이 바뀌어요)')) return;
-  S.players = {};
-  S.room = newRoom();
-  S.prizes.forEach(p => { p.left = p.total; });
-  persist();
-  location.reload();
-};
+  COMMANDS.hello();
+}
+
+// 마우스를 움직일 때만 잠깐 보이는 버튼 (평소에는 손님에게 안 보임)
+let idleT;
+function wake() { document.body.classList.add('awake'); clearTimeout(idleT); idleT = setTimeout(() => document.body.classList.remove('awake'), 3000); }
+addEventListener('mousemove', wake); addEventListener('pointerdown', wake);
+$('openAdmin').onclick = () => window.open('event-admin.html', 'lbEventAdmin');
+$('fullBtn').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); };
+document.addEventListener('fullscreenchange', () => { $('fullBtn').textContent = document.fullscreenElement ? '⛶ 전체 화면 끝내기' : '⛶ 전체 화면'; });
 
 // ------------------------------------------------------------------
 applyTheme();
@@ -415,10 +346,10 @@ if (navigator.locks) {
   navigator.locks.request('lb.event.host', () => {
     clearTimeout(t);
     if (waited) { location.reload(); return; }
-    connect();
+    openControl(); connect();
     return new Promise(() => {});
   });
-} else connect();
+} else { openControl(); connect(); }
 
 // 행사 중에 PC 화면이 꺼지지 않게
 async function keepAwake() { try { if (navigator.wakeLock && document.visibilityState === 'visible') await navigator.wakeLock.request('screen'); } catch {} }
