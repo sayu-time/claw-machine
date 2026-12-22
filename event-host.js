@@ -128,7 +128,7 @@ function broadcast() { send({ type: 'board', open: S.open }); }
 
 function setupQR() {
   const box = $('qrBox');
-  const base = location.href.replace(/[?#].*$/, '').replace(/[^/]*$/, '');
+  const base = ClawNet.phoneBase();
   const link = `${base}event-play.html?room=${S.room}`;
   box.innerHTML = '';
   if (window.QRCode) new QRCode(box, { text: link, width: 420, height: 420, correctLevel: QRCode.CorrectLevel.M });

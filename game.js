@@ -1461,7 +1461,7 @@ function setConnected(on) {
 
 function setupQR() {
   const box = document.getElementById('qrBox');
-  const base = location.href.replace(/[?#].*$/, '').replace(/[^/]*$/, '');
+  const base = ClawNet.phoneBase();
   const link = `${base}controller.html?room=${room}`;
   box.innerHTML = '';
   if (window.QRCode) new QRCode(box, { text: link, width: 360, height: 360, correctLevel: QRCode.CorrectLevel.M });

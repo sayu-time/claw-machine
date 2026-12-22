@@ -7,8 +7,8 @@
 <title>강동 청년회 럭키박스 · 뽑기</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap">
-<link rel="stylesheet" href="capsule.css?v=202612142221">
-<link rel="stylesheet" href="yang.css?v=202612142221">
+<link rel="stylesheet" href="capsule.css?v=202612222033">
+<link rel="stylesheet" href="yang.css?v=202612222033">
 <style>
   /* 폰: 게임 화면은 위, 조작 버튼은 아래 */
   html, body { touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
@@ -116,8 +116,8 @@
     <div class="made">made by <b>기획문화부</b></div>
   </div>
 
-<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
-<script src="net.js?v=202612142221"></script>
+<script src="lib/mqtt.min.js"></script>
+<script src="net.js?v=202612222033"></script>
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
@@ -206,7 +206,7 @@
   let net, welcomed = false, drawResolve = null, lastHost = 0;
   function send(m) { if (net) net.send({ ...m, id: devId }); }
   net = ClawNet.open(room || 'NONE', 'ctl', {
-    onOpen: () => { if (saved.nick && !saved.result) send({ type: 'hello', nick: saved.nick }); },
+    onOpen: () => { if (saved.nick && !saved.result && !welcomed) startHello(saved.nick); },
     onMessage: (m) => {
       if (m.type === 'board') lastHost = Date.now();
       if (m.id !== devId) return;
@@ -217,15 +217,19 @@
   });
 
   let helloTimer;
+  // 메인 화면이 대답할 때까지 2초마다 다시 인사
+  function startHello(nick) {
+    const tryHello = () => { if (!welcomed) send({ type: 'hello', nick }); };
+    clearInterval(helloTimer);
+    tryHello();
+    helloTimer = setInterval(tryHello, 2000);
+  }
   function join() {
     const nick = $('nick').value.trim();
     if (!nick) { $('joinErr').textContent = '닉네임을 입력해 주세요'; return; }
     saved.nick = nick; localStorage.setItem(KEY, JSON.stringify(saved));
     $('joinBtn').disabled = true; $('joinBtn').textContent = '연결 중…'; $('joinErr').textContent = '';
-    const tryHello = () => { if (welcomed) return; send({ type: 'hello', nick }); };
-    tryHello();
-    clearInterval(helloTimer);
-    helloTimer = setInterval(tryHello, 2000);
+    startHello(nick);
     setTimeout(() => { if (!welcomed) { $('joinErr').textContent = '메인 화면을 찾는 중이에요. 메인 화면이 켜져 있는지 확인해 주세요.'; } }, 7000);
   }
   $('joinBtn').onclick = join;
@@ -288,6 +292,6 @@
   setInterval(() => { if (welcomed && !saved.result) send({ type: 'ping' }); }, 4000);
 })();
 </script>
-<script src="game.js?v=202612142221"></script>
+<script src="game.js?v=202612222033"></script>
 </body>
 </html>
