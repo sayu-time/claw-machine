@@ -7,8 +7,9 @@
 <title>강동 청년회 럭키박스 · 뽑기</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="capsule.css?v=202612222042">
-<link rel="stylesheet" href="yang.css?v=202612222042">
+<link rel="stylesheet" href="capsule.css?v=202612222054">
+<link rel="stylesheet" href="yang.css?v=202612222054">
+<link rel="stylesheet" href="xmas.css?v=202612222054">
 <style>
   /* 폰: 게임 화면은 위, 조작 버튼은 아래 */
   html, body { touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
@@ -52,7 +53,10 @@
 </style>
 </head>
 <body class="yang">
-  <script>window.LB_THEME = 'yang';</script>
+  <script>window.LB_THEME = 'yang';
+  // QR 주소의 t=xmas 로 크리스마스 테마 (메인 화면 관리에서 선택)
+  if (new URLSearchParams(location.search).get('t') === 'xmas') { window.LB_XMAS = true; document.body.classList.add('xmas'); document.querySelector('meta[name=theme-color]').content = '#5f2b15'; }
+</script>
   <div id="stage">
     <canvas id="game"></canvas>
     <div id="credit">made by <b>기획문화부</b></div>
@@ -117,7 +121,7 @@
   </div>
 
 <script src="lib/mqtt.min.js"></script>
-<script src="net.js?v=202612222042"></script>
+<script src="net.js?v=202612222054"></script>
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
@@ -162,23 +166,31 @@
   async function makeCard(r) {
     const W = 1080, H = 1440, c = document.createElement('canvas'); c.width = W; c.height = H;
     const g = c.getContext('2d'), p = r.prize || {}, win = !!r.win;
-    const [prizeIm, yang, pile] = await Promise.all([loadImg(win ? p.img : null), loadImg('img/yang-claw.webp'), loadImg('img/yang-pile.webp')]);
-    g.fillStyle = '#fbf8f2'; g.fillRect(0, 0, W, H);
-    if (pile) { const ph = W * pile.height / pile.width; g.drawImage(pile, 0, H - ph * 0.75, W, ph); }
+    const X = !!window.LB_XMAS;
+    const [prizeIm, yang, pile, flags] = await Promise.all([loadImg(win ? p.img : null), loadImg(X ? 'img/xmas-bow.webp' : 'img/yang-claw.webp'), loadImg(X ? 'img/xmas-wide.webp' : 'img/yang-pile.webp'), X ? loadImg('img/xmas-bunting.webp') : null]);
+    if (X) { const b = g.createRadialGradient(W / 2, H * .25, 0, W / 2, H * .25, H * .9); b.addColorStop(0, '#8d4722'); b.addColorStop(.55, '#5f2b15'); b.addColorStop(1, '#38180c'); g.fillStyle = b; }
+    else g.fillStyle = '#fbf8f2';
+    g.fillRect(0, 0, W, H);
+    if (X) { g.fillStyle = 'rgba(0,0,0,.18)'; for (let x = 0; x < W; x += 135) g.fillRect(x, 0, 3, H); }
+    if (pile && !X) { const ph = W * pile.height / pile.width; g.drawImage(pile, 0, H - ph * 0.75, W, ph); }
+    if (flags) for (const x of [20, W - 380]) g.drawImage(flags, x, 14, 360, 360 * flags.height / flags.width);
     g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-    g.fillStyle = '#8a7560'; fitText(g, '강동 청년회', 900, 44, 700); g.fillText('강동 청년회', W / 2, 110);
-    g.fillStyle = '#2f5d3a'; fitText(g, '럭키박스', 900, 96, 900); g.fillText('럭키박스', W / 2, 205);
-    if (yang) { const yh = 300, yw = yh * yang.width / yang.height; g.drawImage(yang, W - yw - 40, 20, yw, yh); }
+    const tx = W / 2;
+    g.fillStyle = X ? '#ffe2b8' : '#8a7560'; fitText(g, X ? '강동 청년회 · 양양이의 생일파티' : '강동 청년회', 900, X ? 38 : 44, 700); g.fillText(X ? '강동 청년회 · 양양이의 생일파티' : '강동 청년회', tx, X ? 125 : 110);
+    g.fillStyle = X ? '#fff6e3' : '#2f5d3a'; fitText(g, '럭키박스', 900, 96, 900); g.fillText('럭키박스', tx, X ? 215 : 205);
+    if (yang && !X) { const yh = 300, yw = yh * yang.width / yang.height; g.drawImage(yang, W - yw - 40, 20, yw, yh); }
     // 카드
     const cx = 90, cy = 260, cw = W - 180, ch = 900;
     g.save(); g.shadowColor = 'rgba(120,95,70,.25)'; g.shadowBlur = 40; g.shadowOffsetY = 14; g.fillStyle = '#fff'; rr(g, cx, cy, cw, ch, 48); g.fill(); g.restore();
-    g.lineWidth = 8; g.strokeStyle = win ? '#97b884' : '#e6dccd'; rr(g, cx, cy, cw, ch, 48); g.stroke();
+    g.lineWidth = 8; g.strokeStyle = X ? '#e9b75c' : win ? '#97b884' : '#e6dccd'; rr(g, cx, cy, cw, ch, 48); g.stroke();
     const bx = cx + 90, by = cy + 70, bs = cw - 180, bh = 500;
     g.fillStyle = '#faf6ef'; rr(g, bx, by, bs, bh, 32); g.fill();
     if (prizeIm) { const k = Math.min(bs / prizeIm.width, bh / prizeIm.height) * 0.92, w = prizeIm.width * k, h = prizeIm.height * k; g.drawImage(prizeIm, bx + (bs - w) / 2, by + (bh - h) / 2, w, h); }
     else { g.font = `260px sans-serif`; g.textBaseline = 'middle'; g.fillText(win ? (p.emoji || '🎁') : '😢', W / 2, by + bh / 2); g.textBaseline = 'alphabetic'; }
+    if (X && yang) g.drawImage(yang, W / 2 - 75, cy - 32, 150, 150 * yang.height / yang.width);
+    if (X && pile) { const pw = W * 0.98; g.drawImage(pile, (W - pw) / 2, H - pw * pile.height / pile.width - 8, pw, pw * pile.height / pile.width); }
     const title = win ? `${p.name || '선물'} 당첨!` : '아쉽지만 꽝!';
-    g.fillStyle = win ? '#c27d1c' : '#6b5a48'; fitText(g, title, cw - 80, 84, 900); g.fillText(title, W / 2, by + bh + 120);
+    g.fillStyle = win ? (X ? '#b3202e' : '#c27d1c') : '#6b5a48'; fitText(g, title, cw - 80, 84, 900); g.fillText(title, W / 2, by + bh + 120);
     g.fillStyle = '#3b3127'; fitText(g, `${r.nick || saved.nick || ''} 님`, cw - 80, 54, 800); g.fillText(`${r.nick || saved.nick || ''} 님`, W / 2, by + bh + 200);
     g.fillStyle = '#8b7b6a'; g.font = `500 36px sans-serif`; g.fillText((win ? '🎉 축하합니다! · ' : '참여해 주셔서 감사해요 · ') + $('resTime').textContent, W / 2, by + bh + 260);
     return new Promise((ok) => c.toBlob(ok, 'image/png'));
@@ -299,6 +311,6 @@
 
 })();
 </script>
-<script src="game.js?v=202612222042"></script>
+<script src="game.js?v=202612222054"></script>
 </body>
 </html>

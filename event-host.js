@@ -163,7 +163,7 @@ function renderBadge() {
 function setupQR() {
   const box = $('qrBox');
   const base = ClawNet.phoneBase();
-  const link = `${base}event-play.html?room=${S.room}`;
+  const link = `${base}event-play.html?room=${S.room}${S.theme === 'xmas' ? '&t=xmas' : ''}`;
   box.innerHTML = '';
   if (window.QRCode) new QRCode(box, { text: link, width: 420, height: 420, correctLevel: QRCode.CorrectLevel.M });
   else box.textContent = link;
@@ -247,6 +247,14 @@ function nextAnn() {
   // 발표가 밀려 있으면 짧게 (평소 4.5초)
   setTimeout(() => { el.classList.remove('show'); setTimeout(nextAnn, 300); }, many ? 3800 : annQueue.length ? 2200 : 4500);
 }
+// ---------- 테마 ('' 기본 양양이 / 'xmas' 크리스마스) ----------
+function applyTheme() {
+  const x = S.theme === 'xmas';
+  document.body.classList.toggle('xmas', x);
+  $('subTitle').textContent = x ? '🎂 양양이의 생일파티' : '단체 이벤트';
+  if (x && !$('snow').firstChild) $('snow').innerHTML = Array.from({ length: 36 }, () => { const w = (0.3 + Math.random() * 0.6).toFixed(2), t = (9 + Math.random() * 12).toFixed(1); return `<i style="left:${(Math.random() * 104 - 6).toFixed(1)}%;width:${w}vmin;height:${w}vmin;opacity:${(0.35 + Math.random() * 0.5).toFixed(2)};animation-duration:${t}s;animation-delay:-${(Math.random() * t).toFixed(1)}s"></i>`; }).join('');
+}
+const FX_XMAS = ['#d42c3a', '#2f8a4a', '#ffd447', '#ffffff', '#ff8a80', '#7cc48a', '#e9b75c'];
 const FX = ['#97b884', '#f3bcc4', '#ffd447', '#ffffff', '#5f8f56', '#f6d9a8', '#ff9fb0'];
 function confetti() {
   const p = document.createElement('div');
@@ -255,7 +263,8 @@ function confetti() {
   p.style.width = w + 'px'; p.style.height = w * 1.6 + 'px';
   const ar = document.getElementById('announce').getBoundingClientRect(); // QR 쪽은 피해서
   p.style.left = (ar.width ? ar.left + Math.random() * ar.width : Math.random() * innerWidth) + 'px';
-  p.style.background = FX[Math.floor(Math.random() * FX.length)];
+  const fx = S.theme === 'xmas' ? FX_XMAS : FX;
+  p.style.background = fx[Math.floor(Math.random() * fx.length)];
   document.body.appendChild(p);
   const rot = (Math.random() - 0.5) * 1440;
   p.animate([{ transform: 'translateY(-5vh) rotate(0)' }, { transform: `translate(${(Math.random() - 0.5) * m * 0.3}px, 108vh) rotate(${rot}deg)` }],
@@ -284,6 +293,7 @@ function openAdmin() {
   draft = { expected: S.expected, autoExp: S.autoExp, ratio: S.ratio, open: S.open, prizes: structuredClone(S.prizes) };
   $('expected').value = draft.expected; $('autoExp').checked = draft.autoExp;
   $('ratio').value = draft.ratio; $('openChk').checked = draft.open;
+  document.querySelectorAll('[name=theme]').forEach(r => { r.checked = r.value === (S.theme || ''); });
   renderPList(); renderCalc();
   $('admin').classList.add('show');
 }
@@ -365,6 +375,8 @@ $('saveAdmin').onclick = () => {
   renderCalc();
   S.expected = draft.expected; S.autoExp = draft.autoExp; S.ratio = draft.ratio; S.open = $('openChk').checked;
   S.prizes = previewPrizes().filter(p => String(p.name).trim());
+  S.theme = document.querySelector('[name=theme]:checked').value;
+  applyTheme(); setupQR();
   persist(); persistImages(); makeThumbs(); render();
   $('admin').classList.remove('show');
   toast('저장했어요');
@@ -391,6 +403,7 @@ $('resetBtn').onclick = () => {
 };
 
 // ------------------------------------------------------------------
+applyTheme();
 paint();
 makeThumbs();
 setupQR();

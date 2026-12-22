@@ -1,0 +1,94 @@
+/* ===== 크리스마스 테마 (양양이의 생일파티) — body.xmas 일 때만 적용 =====
+   폰(body.yang.xmas)과 메인 화면(body.xmas)이 함께 사용 */
+body.xmas { --wood: repeating-linear-gradient(90deg, rgba(0,0,0,.2) 0 2px, transparent 2px 118px), repeating-linear-gradient(90deg, rgba(255,190,120,.035) 0 9px, transparent 9px 31px), radial-gradient(ellipse at 50% 22%, #8d4722, #5f2b15 55%, #38180c); }
+
+/* ---------- 메인 화면 ---------- */
+body.xmas.board { --bg: #4a2212; --panel: #fffaf0; --line: rgba(120,70,40,.16); --text: #3d2417; --muted: #8b6a55; --lime: #b3202e; --gold: #b3202e; }
+body.xmas.board::before { background: var(--wood); }
+body.xmas.board .brand .a { color: #ffe2b8; font-weight: 500; text-shadow: 0 2px 6px rgba(0,0,0,.6); }
+body.xmas.board .brand .dot { background: #e2404c; box-shadow: 0 0 12px #ff6b6b; }
+body.xmas.board .brand .b { color: #fff6e3; text-shadow: 0 .4vmin 0 #a01f2b, 0 .8vmin 2vmin rgba(0,0,0,.5); }
+body.xmas.board .brand .c { color: #ffd98a; font-weight: 700; text-shadow: 0 2px 6px rgba(0,0,0,.6); }
+body.xmas.board .state.open { background: #2f6b3c; color: #fff; }
+body.xmas.board .state.closed { background: #b3202e; color: #fff; }
+body.xmas.board .made b { color: #b3202e; }
+body.xmas.board .card { background: rgba(255,250,240,.95); border: .35vmin solid #e9b75c; box-shadow: 0 1vmin 4vmin rgba(0,0,0,.35); }
+body.xmas.board .card h2 { color: #2f5d3a; }
+body.xmas.board #qrBox { box-shadow: 0 0 0 .6vmin #b3202e, 0 0 0 1.1vmin #e9b75c, 0 2vmin 5vmin rgba(80,30,10,.3); }
+body.xmas.board .stat { background: #f9ecd9; }
+body.xmas.board .stat:nth-child(odd) .n { color: #2f6b3c; }
+body.xmas.board .stat.win .n { color: #b3202e; }
+body.xmas.board #winners li { background: linear-gradient(90deg, #fde9e2, #fffaf3); border-color: rgba(179,32,46,.22); }
+body.xmas.board #winners li:first-child { background: linear-gradient(90deg, #ffd9b0, #fff1dc); border-color: #e9b75c; }
+body.xmas.board #losers span { background: #e8efdf; color: #3d5a3a; }
+body.xmas.board .pileBand { height: 20vh; margin-top: -2.5vh; background: url(img/xmas-wide.webp) center bottom / contain no-repeat; }
+/* 가랜드·리본·호랑가시 */
+body.xmas.board header { position: relative; }
+body.xmas.board header > * { position: relative; z-index: 1; }
+body.xmas.board header::before { content: ''; position: absolute; left: 33%; right: -2vmin; top: -2vmin; height: 7.4vmin; background: url(img/xmas-lights.svg) 0 0 / auto 100% repeat-x; }
+body.xmas.board header::after { content: ''; position: absolute; left: 50%; top: -2vmin; width: 40vmin; height: 9.2vmin; transform: translateX(-46%); background: url(img/xmas-bunting.webp) center top / contain no-repeat; }
+body.xmas.board .card { position: relative; }
+body.xmas.board .lists .card:first-child::before { content: ''; position: absolute; z-index: 2; left: 50%; top: -3.6vmin; width: 13vmin; height: 8.6vmin; transform: translateX(-50%); background: url(img/xmas-bow.webp) center / contain no-repeat; filter: drop-shadow(0 .5vmin .6vmin rgba(60,15,5,.4)); }
+body.xmas.board .join::before, body.xmas.board .join::after { content: ''; position: absolute; z-index: 2; top: -1.6vmin; width: 11vmin; height: 6.4vmin; background: url(img/xmas-holly.webp) center / contain no-repeat; pointer-events: none; }
+body.xmas.board .join { overflow: visible; }
+body.xmas.board .join::before { left: -1.4vmin; }
+body.xmas.board .join::after { right: -1.4vmin; transform: scaleX(-1); }
+body.xmas.board .lists { grid-template-rows: 3.4fr 1fr auto; }
+body.xmas.board #announce { background: radial-gradient(circle at 50% 42%, rgba(190,50,40,.93), rgba(70,18,12,.96) 72%); }
+body.xmas.board #announce .mascot.r { display: none; }
+body.xmas.board #announce .mascot.l { content: url(img/xmas-scene.webp); left: 50%; top: auto; bottom: 1vh; width: auto; height: 38vh; transform: translateX(-50%); animation: none; filter: none; }
+body.xmas.board #announce:not(.many) { padding-bottom: 36vh; }
+body.xmas.board #announce .what { background: linear-gradient(180deg, #fff6c8, #ffd447 55%, #ffb03a); -webkit-background-clip: text; background-clip: text; }
+body.xmas.board #annMany i { color: #b3202e; }
+body.xmas.board .btn:not(.ghost):not(.danger) { background: #b3202e; }
+@media (max-aspect-ratio: 1/1) { body.xmas.board .pileBand { height: 26vw; margin-top: 0; } body.xmas.board header::before, body.xmas.board header::after { display: none; } }
+
+/* 눈 */
+#snow { display: none; position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+body.xmas #snow { display: block; }
+#snow i { position: absolute; top: -3vh; border-radius: 50%; background: #fff; animation: snowFall linear infinite; }
+@keyframes snowFall { to { transform: translate(6vw, 108vh); } }
+@media (prefers-reduced-motion: reduce) { #snow i { animation: none; } }
+
+/* ---------- 폰 ---------- */
+body.yang.xmas { --bg: #4a2212; --green: #b3202e; --green2: #e9b75c; }
+body.yang.xmas #stage { background: #4a2212; }
+body.yang.xmas #timer { color: #fff3d6; text-shadow: 0 3px 0 #8c1a25, 0 4px 14px rgba(0,0,0,.5); }
+body.yang.xmas #timer.low { color: #ffd447; }
+body.yang.xmas #hint { background: rgba(255,250,240,.93); }
+body.yang.xmas #toast { color: #fff6e3; text-shadow: 0 3px 0 #8c1a25, 0 0 18px rgba(0,0,0,.6); }
+body.yang.xmas #toast.ok { color: #ffe08a; }
+body.yang.xmas #toast.bad { color: #ffd9d2; }
+body.yang.xmas #reveal .dim { background: radial-gradient(circle at 50% 45%, rgba(255,200,120,.35), rgba(45,12,6,.82) 75%); }
+body.yang.xmas #pad { background: linear-gradient(180deg, #7a3a1c, #44200f); border-top: 2px solid #e9b75c; }
+body.yang.xmas .arrow { color: #2f5d3a; background: linear-gradient(180deg, #fffaf0, #f3e2c8); box-shadow: 0 7px 0 #c69a5c, 0 10px 18px rgba(0,0,0,.35); }
+body.yang.xmas .arrow.on { box-shadow: 0 2px 0 #c69a5c; color: #b3202e; }
+body.yang.xmas #grabBtn { background: radial-gradient(circle at 38% 30%, #ff8a80, #d42c3a 45%, #a81a28); box-shadow: 0 10px 0 #6f0f1a, 0 14px 22px rgba(0,0,0,.45); }
+body.yang.xmas #grabBtn.on { box-shadow: 0 2px 0 #6f0f1a; }
+body.yang.xmas .screen { background: url(img/xmas-lights.svg) 0 0 / 200px 53px repeat-x, var(--wood); padding-top: 62px; }
+body.yang.xmas .screen .mascot { display: none; }
+/* 나무 간판 + 리본 + 가랜드 */
+body.yang.xmas .brand { position: relative; flex: none; width: min(300px, 82vw); padding: 34px 20px 18px; border-radius: 40px; color: #ffe2b8; background: repeating-linear-gradient(0deg, rgba(0,0,0,.1) 0 1px, transparent 1px 9px), linear-gradient(#a8381c, #7d2411); border: 5px solid #ffeed6; box-shadow: 0 0 0 5px #a85a2a, 0 12px 26px rgba(0,0,0,.45), inset 0 3px 10px rgba(0,0,0,.35); margin: 14px 0 74px; }
+body.yang.xmas .brand::before { content: ''; position: absolute; left: 50%; top: -42px; width: 116px; height: 74px; transform: translateX(-50%); background: url(img/xmas-bow.webp) center / contain no-repeat; filter: drop-shadow(0 4px 5px rgba(50,10,0,.4)); }
+body.yang.xmas .brand::after { content: ''; position: absolute; left: 50%; top: calc(100% + 10px); width: 270px; height: 62px; transform: translateX(-50%); background: url(img/xmas-bunting.webp) center top / contain no-repeat; }
+body.yang.xmas .brand b { color: #fff6e3; text-shadow: 0 2px 0 #d9a679, 0 5px 8px rgba(0,0,0,.45); }
+body.yang.xmas .brand i { display: none; }
+body.yang.xmas .screen .pile { content: url(img/xmas-scene.webp); left: 50%; right: auto; width: auto; max-width: none; height: min(94vw, 40vh); transform: translateX(-50%); }
+body.yang.xmas #resultScreen { gap: 8px; padding-top: 50px; }
+body.yang.xmas #resultScreen .brand { padding: 22px 16px 10px; margin: 8px 0 12px; width: 230px; border-radius: 30px; }
+body.yang.xmas #resultScreen .brand::before { width: 84px; height: 54px; top: -32px; }
+body.yang.xmas #resultScreen .brand::after { display: none; }
+body.yang.xmas #resultScreen .pile { height: min(70vw, 27vh); }
+body.yang.xmas .note { color: #ffe9cf; }
+body.yang.xmas .note b { color: #ffd447 !important; }
+body.yang.xmas #resNote { color: #5a3a28; }
+body.yang.xmas .err { color: #ffd9a0; }
+body.yang.xmas .screen input { border-color: #e9b75c; }
+body.yang.xmas .bigBtn { box-shadow: 0 6px 0 #6f0f1a; }
+body.yang.xmas #resultScreen .res { border-color: #e9b75c; }
+/* 작은 폰: 장면이 버튼·안내와 겹치지 않게 */
+@media (max-height: 740px) {
+  body.yang.xmas .brand { margin-bottom: 68px; padding: 28px 18px 12px; }
+  body.yang.xmas .screen .pile { height: 25vh; }
+  body.yang.xmas #resultScreen .pile { display: none; }
+}

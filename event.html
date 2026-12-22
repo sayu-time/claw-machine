@@ -185,6 +185,13 @@
   #dupTab { position: fixed; inset: 0; z-index: 80; display: none; align-items: center; justify-content: center; text-align: center; background: rgba(251,248,242,.97); font-size: 22px; line-height: 1.8; }
   #dupTab b { font-size: 30px; color: #2f5d3a; }
 
+  .themes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .themes label { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px; border: 3px solid #e6dccd; border-radius: 14px; background: #fff; cursor: pointer; text-align: center; font-size: 15px; }
+  .themes label:has(:checked) { border-color: #4f7d4a; }
+  .themes label:has(:focus-visible) { outline: 3px solid #97b884; }
+  .themes input { position: absolute; opacity: 0; pointer-events: none; }
+  .themes img { height: 110px; max-width: 100%; object-fit: contain; border-radius: 8px; }
+
   /* 설정 창 */
   .sheet { background: #fffdf9; color: #3b3127; }
   .box { background: #f6f1e8; }
@@ -196,11 +203,13 @@
   .prow { background: #f6f1e8; }
   @media (max-aspect-ratio: 1/1) { .pileBand { height: 22vw; } }
 </style>
+<link rel="stylesheet" href="xmas.css?v=202612222054">
 </head>
-<body>
+<body class="board">
+  <div id="snow"></div>
   <div class="wrap">
     <header>
-      <div class="brand"><span class="a">강동 청년회</span><span class="dot"></span><span class="b">럭키박스</span><span class="c">단체 이벤트</span></div>
+      <div class="brand"><span class="a">강동 청년회</span><span class="dot"></span><span class="b">럭키박스</span><span class="c" id="subTitle">단체 이벤트</span></div>
       <div class="hdrRight">
         <span class="state open" id="stateBadge">참여 가능</span>
         <span class="made">made by <b>기획문화부</b></span>
@@ -234,6 +243,15 @@
   <div class="modal" id="admin">
     <div class="sheet">
       <h3>⚙️ 행사 관리</h3>
+
+      <h4>화면 테마</h4>
+      <div class="box">
+        <div class="themes">
+          <label><input type="radio" name="theme" value=""><img src="img/yang-claw.webp" alt=""><b>기본 양양이</b></label>
+          <label><input type="radio" name="theme" value="xmas"><img src="img/xmas-scene.webp" alt=""><b>크리스마스 · 양양이의 생일파티</b></label>
+        </div>
+        <div class="hint">메인 화면은 저장하면 바로 바뀌고, 폰은 저장한 뒤 새로 QR을 찍은 사람부터 바뀌어요. 명단과 결과는 그대로예요.</div>
+      </div>
 
       <h4>당첨 비율</h4>
       <div class="box">
@@ -274,7 +292,7 @@
 
 <script src="lib/qrcode.min.js"></script>
 <script src="lib/mqtt.min.js"></script>
-<script src="net.js?v=202612222042"></script>
-<script src="event-host.js?v=202612222042"></script>
+<script src="net.js?v=202612222054"></script>
+<script src="event-host.js?v=202612222054"></script>
 </body>
 </html>

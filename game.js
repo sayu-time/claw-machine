@@ -7,6 +7,7 @@
 //  - 결과(당첨/꽝, 어떤 선물)는 메인 화면이 정해서 돌려줌 (onCatch)
 //  - 캡슐을 하나 잡으면 끝 (onDone)
 const PLAY = window.CAPSULE_PLAYER || null;
+const XMAS = window.LB_THEME === 'yang' && !!window.LB_XMAS;   // 크리스마스 테마 (양양이 테마 위에 덧입힘)
 const YANG = window.LB_THEME === 'yang';   // 양양이 테마 (밝은 배경 + 털뭉치 공 + 크림색 집게)
 
 // ------------------------------------------------------------------
@@ -57,7 +58,7 @@ const POMPOM = YANG ? [
 // 양양이 테마: 캡슐 대신 동그란 양양이 인형
 const YANG_BALL = 'img/yang-ball.webp';
 const PLUSH_COL = [{ c: '#f6f2ea', c2: '#ffffff', c3: '#3f6b3c' }];
-if (YANG) COLORS.splice(0, COLORS.length, ...PLUSH_COL);
+if (YANG) COLORS.splice(0, COLORS.length, ...(XMAS ? [0, 1, 2].map(() => PLUSH_COL[0]) : PLUSH_COL));   // 크리스마스: 0 기본, 1 산타 모자, 2 빨간 리본
 
 // ------------------------------------------------------------------
 // 캔버스 / 레이아웃
@@ -128,7 +129,7 @@ function capRadius() {
 const LOGO_FONT = '"Pretendard Variable", Pretendard, "Noto Sans KR", sans-serif';
 function drawLogo(g, lip) {
   const fs = Math.min(lip * 0.42, W * 0.055);
-  const T = YANG ? { a: '#8a7560', dot: '#6f9d62', dotGlow: 'rgba(111,157,98,.5)', b: '#2f5d3a', sh: 'rgba(120,90,60,.18)' } : { a: 'rgba(255,255,255,.88)', dot: '#b6f24a', dotGlow: 'rgba(182,242,74,.8)', b: '#ffffff', sh: 'rgba(0,0,0,.35)' };
+  const T = XMAS ? { a: '#ffe2b8', dot: '#ff5b66', dotGlow: 'rgba(255,91,102,.8)', b: '#fff6e3', sh: 'rgba(0,0,0,.55)' } : YANG ? { a: '#8a7560', dot: '#6f9d62', dotGlow: 'rgba(111,157,98,.5)', b: '#2f5d3a', sh: 'rgba(120,90,60,.18)' } : { a: 'rgba(255,255,255,.88)', dot: '#b6f24a', dotGlow: 'rgba(182,242,74,.8)', b: '#ffffff', sh: 'rgba(0,0,0,.35)' };
   const a = '강동 청년회', b = '럭키박스';
   g.save();
   g.textBaseline = 'middle'; g.textAlign = 'left';
@@ -155,6 +156,7 @@ function drawLogo(g, lip) {
 }
 
 function makeBackground() {
+  if (XMAS) return makeBackgroundXmas();
   if (YANG) return makeBackgroundYang();
   const c = document.createElement('canvas');
   c.width = Math.round(W * DPR); c.height = Math.round(H * DPR);
@@ -205,6 +207,77 @@ function makeBackground() {
 }
 
 // 양양이 배경: 하얀 스튜디오 + 은은한 크림 그림자
+// 크리스마스: 통나무집 벽 + 눈 오는 창문 + 전구 줄
+function makeBackgroundXmas() {
+  const c = document.createElement('canvas');
+  c.width = Math.round(W * DPR); c.height = Math.round(H * DPR);
+  const g = c.getContext('2d');
+  g.scale(DPR, DPR);
+  const { d, lip } = L, m = Math.min(W, H), rnd = mulberry(29);
+  const back = g.createRadialGradient(W / 2, H * 0.3, 0, W / 2, H * 0.3, Math.max(W, H) * 0.8);
+  back.addColorStop(0, '#a4582c'); back.addColorStop(0.55, '#713519'); back.addColorStop(1, '#43200f');
+  g.fillStyle = back; g.fillRect(0, 0, W, H);
+  // 널빤지 결
+  const pw = m * 0.17;
+  for (let x = (W / 2) % pw - pw; x < W; x += pw) {
+    g.fillStyle = `rgba(0,0,0,${0.03 + rnd() * 0.07})`; g.fillRect(x, 0, pw, H);
+    g.fillStyle = 'rgba(35,12,4,.45)'; g.fillRect(x, 0, Math.max(1.5, m * 0.004), H);
+    for (let i = 0; i < 5; i++) { g.strokeStyle = `rgba(${rnd() < .5 ? '255,190,120' : '40,14,4'},.09)`; g.lineWidth = 1; const gx = x + rnd() * pw; g.beginPath(); g.moveTo(gx, 0); g.bezierCurveTo(gx + 4, H * .3, gx - 4, H * .6, gx + 2, H); g.stroke(); }
+  }
+  // 창문
+  const ww = m * 0.46, wh = ww * 0.95, wx = W / 2 - ww / 2, wy = lip + (H - lip) * 0.13, r = ww * 0.42;
+  const arch = (o) => { g.beginPath(); g.moveTo(wx - o, wy + wh + o); g.lineTo(wx - o, wy + r); g.arcTo(wx - o, wy - o, wx + ww / 2, wy - o, r + o); g.arcTo(wx + ww + o, wy - o, wx + ww + o, wy + r, r + o); g.lineTo(wx + ww + o, wy + wh + o); g.closePath(); };
+  arch(m * 0.022); g.fillStyle = '#4b2210'; g.fill();
+  g.save(); arch(0); g.clip();
+  const sky = g.createLinearGradient(0, wy, 0, wy + wh); sky.addColorStop(0, '#1d2f63'); sky.addColorStop(1, '#5470a8');
+  g.fillStyle = sky; g.fillRect(wx, wy, ww, wh);
+  for (const [fx, k] of [[0.2, .5], [0.8, .55], [0.5, .72]]) for (let i = 0; i < 4; i++) {   // 눈 덮인 나무
+    const tx = wx + ww * fx, h = wh * k, ty = wy + wh - h + i * h * 0.2, tw = ww * (0.07 + i * 0.045);
+    g.fillStyle = '#24485a'; g.beginPath(); g.moveTo(tx, ty); g.lineTo(tx + tw, ty + h * 0.32); g.lineTo(tx - tw, ty + h * 0.32); g.fill();
+    g.fillStyle = 'rgba(235,244,255,.85)'; g.beginPath(); g.moveTo(tx, ty); g.lineTo(tx + tw * .55, ty + h * 0.17); g.lineTo(tx, ty + h * .12); g.lineTo(tx - tw * .55, ty + h * 0.17); g.fill();
+  }
+  g.fillStyle = '#e9f1fb'; g.beginPath(); g.ellipse(wx + ww / 2, wy + wh * 1.04, ww * 0.7, wh * 0.16, 0, 0, 7); g.fill();
+  g.fillStyle = 'rgba(255,255,255,.9)'; for (let i = 0; i < 40; i++) { g.beginPath(); g.arc(wx + rnd() * ww, wy + rnd() * wh, m * (0.002 + rnd() * 0.004), 0, 7); g.fill(); }
+  g.fillStyle = '#5b2b14'; g.fillRect(wx + ww / 2 - m * .008, wy, m * .016, wh); g.fillRect(wx, wy + wh * .5, ww, m * .016);
+  g.restore();
+  // 빨간 커튼
+  for (const k of [-1, 1]) {
+    const x0 = k < 0 ? wx - m * .1 : wx + ww + m * .1, x1 = k < 0 ? wx + ww * .2 : wx + ww * .8;
+    const cg = g.createLinearGradient(x0, 0, x1, 0); for (let i = 0; i <= 6; i++) cg.addColorStop(i / 6, i % 2 ? '#c22a34' : '#84131d');
+    g.fillStyle = cg; g.beginPath(); g.moveTo(x0, wy - m * .06); g.lineTo(x1, wy - m * .06); g.quadraticCurveTo(x1, wy + wh * .5, x0 - k * m * .06, wy + wh * .68); g.lineTo(x0 - k * m * .09, wy + wh * 1.12); g.lineTo(x0, wy + wh * 1.12); g.closePath(); g.fill();
+  }
+  g.fillStyle = '#d9a045'; g.beginPath(); g.roundRect(wx - m * .13, wy - m * .075, ww + m * .26, m * .02, m * .01); g.fill();
+  // 가랜드 (창문 아래)
+  const fy = wy + wh * 1.2, fw = Math.min(W * 0.86, m * 0.95), f0 = W / 2 - fw / 2, cols = ['#ee5a64', '#fff1dc', '#1f9b74', '#74c0d8', '#fff1dc', '#e5404c'], cell = fw / cols.length, fyAt = (x) => fy + m * 0.05 * (1 - Math.pow((x - W / 2) / (fw / 2), 2));
+  g.strokeStyle = '#e0a24a'; g.lineWidth = Math.max(1.5, m * .005); g.beginPath(); for (let i = 0; i <= 24; i++) { const x = f0 + fw * i / 24; i ? g.lineTo(x, fyAt(x)) : g.moveTo(x, fyAt(x)); } g.stroke();
+  cols.forEach((col, i) => {
+    const a = f0 + cell * (i + .06), b = f0 + cell * (i + .94), mx = (a + b) / 2, ya = fyAt(a), yb = fyAt(b), tip = (ya + yb) / 2 + cell * 1.02;
+    g.save(); g.shadowColor = 'rgba(30,8,0,.4)'; g.shadowBlur = m * .02; g.shadowOffsetY = m * .008; g.lineJoin = 'round';
+    g.fillStyle = col; g.beginPath(); g.moveTo(a, ya); g.lineTo(b, yb); g.quadraticCurveTo(mx + cell * .06, tip, mx, tip); g.quadraticCurveTo(mx - cell * .06, tip, a, ya); g.fill(); g.restore();
+    if (i !== 1 && i !== 4) { g.fillStyle = 'rgba(255,248,232,.9)'; for (const [dx, dy] of [[-.24, .16], [0, .2], [.24, .16], [-.12, .42], [.12, .42], [0, .66]]) { g.beginPath(); g.arc(mx + dx * cell, (ya + yb) / 2 + dy * cell, cell * .045, 0, 7); g.fill(); } }
+    if (i === 4) { const hx = mx, hy = (ya + yb) / 2 + cell * .36, k = cell * .17; g.fillStyle = '#e02f3c'; g.beginPath(); g.moveTo(hx, hy + k); g.bezierCurveTo(hx - k * 2, hy - k * .3, hx - k * .8, hy - k * 1.4, hx, hy - k * .4); g.bezierCurveTo(hx + k * .8, hy - k * 1.4, hx + k * 2, hy - k * .3, hx, hy + k); g.fill(); }
+  });
+  // 옆벽 그늘
+  for (const [x0, x1] of [[0, d * 1.6], [W, W - d * 1.6]]) { const gr = g.createLinearGradient(x0, 0, x1, 0); gr.addColorStop(0, 'rgba(20,6,2,.5)'); gr.addColorStop(1, 'rgba(20,6,2,0)'); g.fillStyle = gr; g.fillRect(Math.min(x0, x1), 0, Math.abs(x1 - x0), H); }
+  // 위쪽 띠 (로고 자리)
+  const top = g.createLinearGradient(0, 0, 0, lip); top.addColorStop(0, '#a32030'); top.addColorStop(1, '#7c121e');
+  g.fillStyle = top; g.beginPath(); g.moveTo(0, 0); g.lineTo(W, 0); g.lineTo(W - d, lip); g.lineTo(d, lip); g.closePath(); g.fill();
+  g.strokeStyle = '#e9b75c'; g.lineWidth = Math.max(2, m * .006); g.beginPath(); g.moveTo(d, lip); g.lineTo(W - d, lip); g.stroke();
+  // 전구 줄
+  const n = 3, sw = (W - d * 2) / n;
+  for (let i = 0; i < n; i++) {
+    const x = d + i * sw, y = lip + m * .01, sag = m * .075;
+    g.strokeStyle = '#d99a3c'; g.lineWidth = Math.max(1.2, m * .004); g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + sw / 2, y + sag * 2, x + sw, y); g.stroke();
+    for (const t of [0.2, 0.5, 0.8]) {
+      const bx = x + sw * t, by = y + sag * 4 * t * (1 - t) + m * .012, gl = g.createRadialGradient(bx, by, 0, bx, by, m * .05);
+      gl.addColorStop(0, 'rgba(255,225,140,.75)'); gl.addColorStop(1, 'rgba(255,190,90,0)'); g.fillStyle = gl; g.beginPath(); g.arc(bx, by, m * .05, 0, 7); g.fill();
+      g.fillStyle = '#fff5d6'; g.beginPath(); g.arc(bx, by, m * .013, 0, 7); g.fill();
+    }
+  }
+  drawLogo(g, lip);
+  return c;
+}
+
 function makeBackgroundYang() {
   const c = document.createElement('canvas');
   c.width = Math.round(W * DPR); c.height = Math.round(H * DPR);
@@ -326,7 +399,7 @@ function insetOf(c) { return (1 - c.z) * L.R * 0.9; }   // 뒤층일수록 좌�
 
 function newCap(pi, x, y, layer) {
   const silverChance = pi >= 0 && prizes[pi] && prizes[pi].count <= 1 ? 0.7 : 0.08; // 귀한 상품은 은색일 확률 높음
-  const ci = YANG ? 0 : (Math.random() < silverChance ? 7 : Math.floor(Math.random() * 7));
+  const ci = XMAS ? Math.floor(Math.random() * 3) : YANG ? 0 : (Math.random() < silverChance ? 7 : Math.floor(Math.random() * 7));
   const li = layer ?? Math.floor(Math.random() * LAYERS);
   const c = { id: ++uid, pi, ci, li, z: li / (LAYERS - 1), x, y, vx: (Math.random() - 0.5) * 40, vy: 0,
     a: (Math.random() - 0.5) * 0.55, va: 0, held: false, gone: false };   // 살짝 기울어진 채 고정 (회전하지 않음)
@@ -420,6 +493,33 @@ function getImg(src) {
   const im = imgCache.get(src);
   return im.complete && im.naturalWidth ? im : null;
 }
+// 크리스마스 장식: 1 산타 모자, 2 빨간 리본 (s = 그림 한 변)
+function drawXmasHat(g, ci, s) {
+  g.save(); g.scale(s, s); g.lineJoin = 'round';
+  const red = g.createLinearGradient(0.35, 0.02, 0.68, 0.3);
+  red.addColorStop(0, '#f0525c'); red.addColorStop(0.5, '#cf2635'); red.addColorStop(1, '#97131f');
+  g.shadowColor = 'rgba(60,20,10,.35)'; g.shadowBlur = s * 0.02; g.shadowOffsetY = s * 0.01;
+  if (ci === 1) {
+    g.fillStyle = red;
+    g.beginPath(); g.moveTo(0.33, 0.24); g.quadraticCurveTo(0.4, 0.03, 0.55, 0.03); g.quadraticCurveTo(0.7, 0.04, 0.76, 0.2); g.quadraticCurveTo(0.68, 0.13, 0.64, 0.14); g.lineTo(0.67, 0.24); g.closePath(); g.fill();
+    g.fillStyle = '#fffaf2';
+    g.beginPath(); g.roundRect(0.29, 0.2, 0.42, 0.085, 0.045); g.fill();
+    g.beginPath(); g.arc(0.77, 0.21, 0.05, 0, 7); g.fill();
+  } else {
+    g.fillStyle = red;
+    for (const k of [-1, 1]) { g.beginPath(); g.moveTo(0.5, 0.17); g.quadraticCurveTo(0.5 + k * 0.08, 0.05, 0.5 + k * 0.19, 0.07); g.quadraticCurveTo(0.5 + k * 0.23, 0.17, 0.5 + k * 0.19, 0.27); g.quadraticCurveTo(0.5 + k * 0.08, 0.28, 0.5, 0.17); g.fill(); }
+    g.fillStyle = '#e8404c'; g.beginPath(); g.roundRect(0.455, 0.12, 0.09, 0.1, 0.035); g.fill();
+  }
+  g.restore();
+}
+// 개봉 연출에 쓸 큰 그림 (모자·리본 포함)
+const plushUrls = {};
+function plushUrl(ci) {
+  const im = ci ? getImg(YANG_BALL) : null;
+  if (!im) return YANG_BALL;
+  if (!plushUrls[ci]) { const c = document.createElement('canvas'); c.width = c.height = 320; const g = c.getContext('2d'); g.drawImage(im, 0, 0, 320, 320); drawXmasHat(g, ci, 320); plushUrls[ci] = c.toDataURL(); }
+  return plushUrls[ci];
+}
 function plushImgSprite(ci, li) {
   const key = 'p' + ci + '|' + li;
   if (spriteCache.has(key)) return spriteCache.get(key);
@@ -429,10 +529,11 @@ function plushImgSprite(ci, li) {
   const c = document.createElement('canvas'); c.width = c.height = s;
   const g = c.getContext('2d');
   g.drawImage(im, 2, 2, s - 4, s - 4);
+  if (ci) drawXmasHat(g, ci, s);
   const z = li / (LAYERS - 1);
   if (z < 0.99) {   // 뒤층일수록 어둡게 (인형 모양 그대로)
     g.globalCompositeOperation = 'source-atop';
-    g.fillStyle = `rgba(110,88,66,${(1 - z) * 0.32})`; g.fillRect(0, 0, s, s);
+    g.fillStyle = XMAS ? `rgba(70,28,12,${(1 - z) * 0.5})` : `rgba(110,88,66,${(1 - z) * 0.32})`; g.fillRect(0, 0, s, s);
   }
   spriteCache.set(key, c);
   return c;
@@ -782,7 +883,7 @@ function drawGuide() {
   const x = claw.x;
   ctx.save();
   ctx.setLineDash([7, 7]); ctx.lineWidth = 2;
-  ctx.strokeStyle = YANG ? 'rgba(63,107,60,.45)' : 'rgba(255,255,255,.5)';
+  ctx.strokeStyle = XMAS ? 'rgba(255,236,190,.6)' : YANG ? 'rgba(63,107,60,.45)' : 'rgba(255,255,255,.5)';
   ctx.beginPath(); ctx.moveTo(x, tipY() + 4); ctx.lineTo(x, L.floor); ctx.stroke();
   ctx.restore();
 }
@@ -1077,7 +1178,7 @@ function startReveal(c) {
   const S = Math.min(W, H) * (isPrize ? 0.5 : 0.4);   // 당첨이면 더 크게
   cap3d.style.setProperty('--s', S + 'px');
   cap3d.style.setProperty('--c', col.c); cap3d.style.setProperty('--c2', col.c2); cap3d.style.setProperty('--c3', col.c3);
-  if (YANG) { cap3d.classList.add('plush'); cap3d.style.setProperty('--plush', `url(${YANG_BALL})`); }
+  if (YANG) { cap3d.classList.add('plush'); cap3d.style.setProperty('--plush', `url(${plushUrl(c.ci)})`); }
   prize3d.innerHTML = isPrize ? (p.img ? `<img class="photo" src="${p.img}">` : (p.emoji || '🎁')) : '💨';
   prize3d.classList.toggle('hasPhoto', !!(isPrize && p.img));
   document.getElementById('revealTitle').textContent = isPrize ? `${p.name} 당첨!` : '꽝!';
@@ -1129,7 +1230,7 @@ function startRevealPlayer(c) {
   const S = Math.min(W, H) * 0.5;
   cap3d.style.setProperty('--s', S + 'px');
   cap3d.style.setProperty('--c', col.c); cap3d.style.setProperty('--c2', col.c2); cap3d.style.setProperty('--c3', col.c3);
-  if (YANG) { cap3d.classList.add('plush'); cap3d.style.setProperty('--plush', `url(${YANG_BALL})`); }
+  if (YANG) { cap3d.classList.add('plush'); cap3d.style.setProperty('--plush', `url(${plushUrl(c.ci)})`); }
   prize3d.innerHTML = ''; prize3d.classList.remove('hasPhoto');
   document.getElementById('revealTitle').textContent = '';
   document.getElementById('revealSub').textContent = '';
@@ -1177,7 +1278,7 @@ function startRevealPlayer(c) {
 }
 
 // ---------- 당첨 축하 연출: 번쩍임 + 연속 불꽃 + 색종이 비 ----------
-const FX_COLORS = YANG ? ['#97b884', '#f3bcc4', '#ffd447', '#ffffff', '#5f8f56', '#f6d9a8', '#ff9fb0'] : ['#b6f24a', '#ffd447', '#ff6cc2', '#3d8bff', '#ffffff', '#ff8a3d', '#9ef0d6'];
+const FX_COLORS = XMAS ? ['#d42c3a', '#2f8a4a', '#ffd447', '#ffffff', '#ff8a80', '#7cc48a', '#e9b75c'] : YANG ? ['#97b884', '#f3bcc4', '#ffd447', '#ffffff', '#5f8f56', '#f6d9a8', '#ff9fb0'] : ['#b6f24a', '#ffd447', '#ff6cc2', '#3d8bff', '#ffffff', '#ff8a3d', '#9ef0d6'];
 function celebrate() {
   // 불꽃: 여러 곳에서 연달아 터짐
   const spots = [[0.5, 0.42], [0.22, 0.25], [0.78, 0.25], [0.3, 0.6], [0.7, 0.6], [0.5, 0.18], [0.15, 0.45], [0.85, 0.45]];
