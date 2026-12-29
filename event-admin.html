@@ -65,9 +65,8 @@
   .themes label:has(:focus-visible) { outline: 3px solid #97b884; }
   .themes input { position: absolute; opacity: 0; pointer-events: none; }
   .themes img { height: 96px; max-width: 100%; object-fit: contain; }
-  #ratio { flex: 1; min-width: 180px; accent-color: var(--green); }
-  #ratioVal { min-width: 54px; text-align: right; font-size: 20px; }
   .calc { background: #e9f0e3; border-radius: 10px; padding: 11px 13px; font-size: 15px; line-height: 1.7; margin: 12px 0; }
+  .calc .big { font-size: 26px; margin-right: 6px; color: var(--green); }
   .calc .no { color: var(--red); font-weight: 700; }
   .prow { display: grid; grid-template-columns: 84px minmax(0, 1fr) 84px 44px; gap: 10px; align-items: start; padding: 12px 0; border-top: 1px solid var(--line); }
   .prow .thumb { width: 84px; height: 84px; border-radius: 10px; border: 1px dashed #bfae97; background: #fff; font-size: 32px; padding: 0; overflow: hidden; cursor: pointer; }
@@ -143,11 +142,11 @@
         <button class="btn ghost" id="addP">＋ 선물 추가</button>
       </section>
       <div class="stack">
-        <section class="box"><h2>당첨 비율</h2>
+        <section class="box"><h2>당첨률 (자동)</h2>
           <div class="rowf"><label>예상 참여 인원 <input type="number" id="expected" min="1" max="9999" style="width:100px"></label></div>
           <div class="rowf" style="margin-top:10px"><label><input type="checkbox" id="autoExp"> 더 많이 오면 자동으로 늘리기</label></div>
-          <div class="rowf" style="margin-top:10px"><label for="ratio">당첨 비율</label><input type="range" id="ratio" min="0" max="100"><b id="ratioVal"></b></div>
           <div class="calc" id="calc"></div>
+          <p class="hint" style="margin:0">선물 전체 수량 ÷ 참여 인원으로 저절로 정해져요. 예상보다 적게 오면 선물이 남으니, 끝날 무렵 예상 인원을 실제 인원에 맞게 줄여 주세요.</p>
         </section>
         <section class="box"><h2>화면 테마</h2>
           <div class="themes">
@@ -164,7 +163,7 @@
 <dialog id="askBox" aria-labelledby="askTitle"><form method="dialog"><h2 id="askTitle"></h2><p id="askText"></p><div class="rowf" style="justify-content:flex-end"><button class="btn ghost" id="askNo" value="no">취소</button><button class="btn danger" id="askYes" value="yes"></button></div></form></dialog>
 <div id="toast" role="status"></div>
 <input type="file" id="filePick" accept="image/*" hidden>
-<script src="event-core.js?v=202612291839"></script>
-<script src="event-admin.js?v=202612291839"></script>
+<script src="event-core.js?v=202612291841"></script>
+<script src="event-admin.js?v=202612291841"></script>
 </body>
 </html>

@@ -12,11 +12,12 @@ function stats(S) {
   const totalStock = S.prizes.reduce((n, p) => n + p.total, 0);
   const stockLeft = S.prizes.reduce((n, p) => n + p.left, 0);
   const base = S.autoExp ? Math.max(S.expected, joined) : Math.max(S.expected, done.length + 1);
-  const target = Math.min(totalStock, Math.round(base * S.ratio / 100));
-  const slots = Math.max(0, Math.min(stockLeft, target - wins));
+  // 당첨률은 자동: 남은 선물을 아직 안 뽑은 사람에게 고르게 나눔
+  const slots = stockLeft;
+  const rate = Math.min(100, totalStock / base * 100);
   const remain = Math.max(1, base - done.length);
   const p = Math.min(1, slots / remain);
-  return { joined, played: done.length, wins, totalStock, stockLeft, base, target, slots, remain, p };
+  return { joined, played: done.length, wins, totalStock, stockLeft, base, rate, slots, remain, p };
 }
 // 이미 나간 개수는 지키면서 새 수량을 적용 (편집하는 사이에 당첨이 나와도 안전)
 function mergePrizes(now, draft) {
@@ -31,7 +32,7 @@ const newRoom = () => 'E' + Array.from({ length: 7 }, () => 'ABCDEFGHJKLMNPQRSTU
 
 
 const DEFAULT = () => ({
-  room: newRoom(), open: true, expected: 400, autoExp: true, ratio: 40,
+  room: newRoom(), open: true, expected: 400, autoExp: true,
   prizes: [
     { id: pid(), name: '음료 쿠폰', emoji: '🥤', img: '', desc: '', total: 5, left: 5 },
     { id: pid(), name: '스티커 세트', emoji: '⭐', img: '', desc: '', total: 4, left: 4 },
@@ -66,7 +67,6 @@ function apply(S, m) {
     const c = m.cfg;
     S.expected = Math.max(1, Math.min(9999, Math.floor(Number(c.expected)) || 1));
     S.autoExp = !!c.autoExp;
-    S.ratio = Math.max(0, Math.min(100, Number(c.ratio) || 0));
     S.theme = c.theme === 'xmas' ? 'xmas' : '';
     S.prizes = mergePrizes(S.prizes, c.prizes);
     return '저장했어요';
@@ -78,5 +78,6 @@ function apply(S, m) {
   }
   throw new Error('알 수 없는 명령');
 }
-return { load, saveState, saveImages, apply, CHANNEL, esc, pid, stats, mergePrizes };
+const pct = (n) => (n > 0 && n < 10 ? n.toFixed(1).replace(/\.0$/, '') : Math.round(n)) + '%';
+return { pct, load, saveState, saveImages, apply, CHANNEL, esc, pid, stats, mergePrizes };
 })();

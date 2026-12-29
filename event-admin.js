@@ -3,7 +3,7 @@
 (() => {
 'use strict';
 const $ = (id) => document.getElementById(id);
-const { esc, pid, stats, mergePrizes } = LBCore;
+const { esc, pid, pct, stats, mergePrizes } = LBCore;
 const ch = new BroadcastChannel(LBCore.CHANNEL);
 let S = null, imgs = {}, link = [0, 0], online = false, lastSeen = performance.now(), draft = null, dirty = false, pickFor = -1;
 
@@ -60,7 +60,7 @@ ch.onmessage = ({ data: m }) => {
   }
   if (!online) { online = true; if (m.t !== 'state') ask('hello'); showLink(); }
 };
-const cfgKey = (s) => JSON.stringify([s.expected, s.autoExp, s.ratio, s.theme || '', s.prizes.map(p => [p.id, p.name, p.emoji, p.desc, p.total])]);
+const cfgKey = (s) => JSON.stringify([s.expected, s.autoExp, s.theme || '', s.prizes.map(p => [p.id, p.name, p.emoji, p.desc, p.total])]);
 function tick() {
   if (online && performance.now() - lastSeen > 5000) online = false;
   ask(online ? 'ping' : 'hello');
@@ -103,7 +103,7 @@ function paint() {
     $('winList').innerHTML = winHtml = html;
     if (f) { const b = $('winList').querySelector(`[data-id="${CSS.escape(f)}"]`); if (b) b.focus({ preventScroll: true }); }
   }
-  $('sum').innerHTML = `예상 참여 <b>${S.expected}명</b> · 당첨률 <b>${S.ratio}%</b><br>선물 <b>${S.prizes.length}종 ${st.totalStock}개</b> · 목표 당첨 <b>${st.target}명</b>`;
+  $('sum').innerHTML = `예상 참여 <b>${S.expected}명</b> · 선물 <b>${S.prizes.length}종 ${st.totalStock}개</b><br>당첨률 <b>${pct(st.rate)}</b> (자동)`;
   if (draft) renderCalc();
   // 아직 아무도 안 들어왔으면 준비 단계이므로 설정부터 보여 줌
   if (!opened) { opened = true; if (!st.joined) $('tabSet').click(); }
@@ -132,22 +132,22 @@ $('csvBtn').onclick = () => {
 // ---------- 설정 ----------
 function setDirty(v) { dirty = v; $('saveBar').hidden = !v; }
 function loadDraft() {
-  draft = { expected: S.expected, autoExp: S.autoExp, ratio: S.ratio, theme: S.theme || '', prizes: S.prizes.map(p => ({ ...p, img: imgs[p.id] || '' })) };
-  $('expected').value = draft.expected; $('autoExp').checked = draft.autoExp; $('ratio').value = draft.ratio;
+  draft = { expected: S.expected, autoExp: S.autoExp, theme: S.theme || '', prizes: S.prizes.map(p => ({ ...p, img: imgs[p.id] || '' })) };
+  $('expected').value = draft.expected; $('autoExp').checked = draft.autoExp;
   document.querySelectorAll('[name=theme]').forEach(r => { r.checked = r.value === draft.theme; });
   setDirty(false); renderPList(); renderCalc();
 }
 function readForm() {
   draft.expected = Math.max(1, Math.min(9999, Number($('expected').value) || 1));
-  draft.autoExp = $('autoExp').checked; draft.ratio = Number($('ratio').value);
+  draft.autoExp = $('autoExp').checked;
   draft.theme = document.querySelector('[name=theme]:checked').value;
   setDirty(true); renderCalc();
 }
 function renderCalc() {
-  const st = stats({ ...draft, players: S.players, prizes: mergePrizes(S.prizes, draft.prizes) }), need = Math.round(draft.expected * draft.ratio / 100);
-  $('ratioVal').textContent = draft.ratio + '%';
-  $('calc').innerHTML = `${st.base}명 중 <b>${st.target}명</b> 당첨 · 앞으로 <b>${st.slots}명</b> 더<br>다음 사람 당첨 확률 <b>${Math.round(st.p * 100)}%</b>`
-    + (need > st.totalStock ? `<br><span class="no">선물이 ${need - st.totalStock}개 모자라요. 필요한 수량은 ${need}개, 등록된 수량은 ${st.totalStock}개예요.</span>` : '');
+  const st = stats({ ...draft, players: S.players, prizes: mergePrizes(S.prizes, draft.prizes) });
+  $('calc').innerHTML = `<b class="big">${pct(st.rate)}</b> ${st.base}명 중 ${Math.min(st.base, st.totalStock)}명 당첨`
+    + (st.totalStock > st.base ? '<br><span class="no">선물이 사람보다 많아서 모두 당첨되고, 남는 선물이 생겨요.</span>' : '')
+    + (st.played ? `<br>남은 선물 ${st.stockLeft}개 · 다음 사람 당첨 확률 ${pct(st.p * 100)}` : '');
 }
 const givenOf = (id) => { const o = S.prizes.find(p => p.id === id); return o ? o.total - o.left : 0; };
 function renderPList() {
@@ -190,14 +190,14 @@ $('filePick').onchange = () => {
   im.onerror = () => { URL.revokeObjectURL(url); toast('이 사진은 열 수 없어요. JPG나 PNG로 넣어 주세요.', true); };
   im.src = url;
 };
-['expected', 'autoExp', 'ratio'].forEach(id => $(id).addEventListener('input', readForm));
+['expected', 'autoExp'].forEach(id => $(id).addEventListener('input', readForm));
 document.querySelectorAll('[name=theme]').forEach(r => r.addEventListener('change', readForm));
 $('undoBtn').onclick = loadDraft;
 $('saveBtn').onclick = async () => {
   if (draft.prizes.some(p => !p.name.trim())) { toast('이름이 비어 있는 선물이 있어요.', true); return; }
   const sent = JSON.stringify(draft);
   $('saveBtn').disabled = true;
-  const ok = await command('save', { cfg: draft });
+  const ok = await command('save', { cfg: { ...draft, ratio: stats({ ...S, ...draft }).rate } });   // ratio는 새로고침 전인 예전 행사장 화면용
   if (ok && JSON.stringify(draft) === sent) loadDraft();   // 저장하는 사이에 더 고친 내용은 남겨 둠
   showLink();
 };
