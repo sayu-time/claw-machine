@@ -80,6 +80,9 @@
   #saveBar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9; background: #fff3d6; border-top: 1px solid #e6c67c; }
   #saveBar .top { justify-content: flex-end; }
   #saveBar b { margin-right: auto; }
+  dialog { border: 0; border-radius: 18px; padding: 24px; width: min(440px, 92vw); background: var(--panel); color: var(--text); }
+  dialog::backdrop { background: rgba(40,30,20,.5); }
+  dialog p { margin: 0 0 20px; }
   #toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: #2f3b2c; color: #fff; padding: 11px 20px; border-radius: 12px; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 20; max-width: 90vw; }
   #toast.show { opacity: 1; }
   #toast.bad { background: var(--red); }
@@ -91,11 +94,12 @@
 <header><div class="top">
   <h1>럭키박스 관리 창</h1>
   <span class="chip bad" id="linkChip" role="status">연결 확인 중</span>
+  <button class="btn danger" id="resetBtn" disabled>새 게임 시작</button>
   <button class="btn" id="openBtn" disabled>참여 잠시 멈추기</button>
 </div></header>
 <main>
   <div id="offline" hidden>
-    <div><b>행사장 화면이 꺼져 있어요</b><br><span class="hint">추첨은 행사장 화면이 맡아요. 이 컴퓨터의 같은 브라우저에서 열고, 행사 내내 켜 두세요.</span></div>
+    <div><b id="offTitle"></b><br><span class="hint" id="offText"></span></div>
     <button class="btn" id="openBoard">행사장 화면 열기</button>
   </div>
   <div id="body" hidden>
@@ -150,18 +154,15 @@
           </div>
           <p class="hint" style="margin:10px 0 0">폰은 저장한 뒤 새로 QR을 찍은 사람부터 바뀌어요.</p>
         </section>
-        <section class="box"><h2>새 행사 시작</h2>
-          <p class="hint" style="margin:0 0 10px">명단과 결과를 모두 지우고 QR을 바꿔요. 선물 목록은 남고 수량은 처음으로 돌아가요.</p>
-          <button class="btn danger" id="resetBtn">명단 지우고 새로 시작</button>
-        </section>
       </div>
     </div>
   </div>
 </main>
 <div id="saveBar" hidden><div class="top"><b>저장하지 않은 변경이 있어요</b><button class="btn ghost" id="undoBtn">되돌리기</button><button class="btn" id="saveBtn">저장</button></div></div>
+<dialog id="askBox" aria-labelledby="askTitle"><form method="dialog"><h2 id="askTitle"></h2><p id="askText"></p><div class="rowf" style="justify-content:flex-end"><button class="btn ghost" id="askNo" value="no">취소</button><button class="btn danger" id="askYes" value="yes"></button></div></form></dialog>
 <div id="toast" role="status"></div>
 <input type="file" id="filePick" accept="image/*" hidden>
-<script src="event-core.js?v=202612222102"></script>
-<script src="event-admin.js?v=202612222102"></script>
+<script src="event-core.js?v=202612291833"></script>
+<script src="event-admin.js?v=202612291833"></script>
 </body>
 </html>

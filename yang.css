@@ -67,3 +67,7 @@ body.yang .cap3d.plush.open::before { transform: translateY(34%) scale(.72); }
 body.yang .cap3d.plush .prize3d { z-index: 2; }
 
 body.yang #resNote { background: rgba(255,255,255,.88); padding: 6px 12px; border-radius: 12px; position: relative; z-index: 1; }
+
+/* 결과 화면: 새 게임 확인 버튼 */
+body.yang #newGame { flex: none; font: inherit; font-size: 15px; font-weight: 700; border: 2px solid var(--green2); border-radius: 14px; padding: 9px 18px; min-height: 44px; background: rgba(255,255,255,.92); color: #35592f; position: relative; z-index: 1; }
+body.yang #newGame.ready { font-size: 19px; padding: 13px 26px; background: #ffd447; border-color: #e0a92a; color: #3b2a10; }

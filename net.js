@@ -46,6 +46,7 @@ window.ClawNet = (() => {
         let dead = false;
         client.on('connect', () => {
           client.subscribe(inbox, { qos: 0 }, (err) => {
+            if (closed) { try { client.end(true); } catch {} }
             if (dead || closed) return;
             if (err) { fail(); return; }
             wait = 1000;

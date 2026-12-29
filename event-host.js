@@ -6,33 +6,10 @@
 (() => {
 'use strict';
 const $ = (id) => document.getElementById(id);
-const { esc, pid, mergePrizes } = LBCore;
-const KEY = 'lb.event.v1';
-const newRoom = () => 'E' + Array.from({ length: 7 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
-
-const DEFAULT = () => ({
-  room: newRoom(), open: true, expected: 400, autoExp: true, ratio: 40,
-  prizes: [
-    { id: pid(), name: '음료 쿠폰', emoji: '🥤', img: '', desc: '', total: 5, left: 5 },
-    { id: pid(), name: '스티커 세트', emoji: '⭐', img: '', desc: '', total: 4, left: 4 },
-    { id: pid(), name: '곰돌이 키링', emoji: '🧸', img: '', desc: '', total: 2, left: 2 },
-    { id: pid(), name: '1등 선물', emoji: '🎁', img: '', desc: '', total: 1, left: 1 },
-  ],
-  players: {},     // id → { nick, at, result: { win, pid, name, emoji, at } }
-});
-let S;
-try { S = JSON.parse(localStorage.getItem(KEY)); } catch {}
-if (!S || !S.room) S = DEFAULT();
-// 사진은 크기가 커서 따로 저장 (한 명 뽑을 때마다 사진까지 다시 쓰지 않게)
-try { const im = JSON.parse(localStorage.getItem(KEY + '.img')) || {}; S.prizes.forEach(p => { p.img = p.img || im[p.id] || ''; }); } catch {}
-function persist() {
-  try { localStorage.setItem(KEY, JSON.stringify({ ...S, prizes: S.prizes.map(p => ({ ...p, img: '' })) })); }
-  catch { warn('⚠ 저장 공간이 부족해요'); }
-}
-function persistImages() {
-  try { localStorage.setItem(KEY + '.img', JSON.stringify(Object.fromEntries(S.prizes.filter(p => p.img).map(p => [p.id, p.img])))); return true; }
-  catch { warn('⚠ 저장 공간이 부족해요 (사진 크기를 줄여주세요)'); return false; }
-}
+const { esc } = LBCore;
+const S = LBCore.load();
+function persist() { if (!LBCore.saveState(S)) warn('⚠ 저장 공간이 부족해요'); }
+function persistImages() { if (LBCore.saveImages(S)) return true; warn('⚠ 저장 공간이 부족해요 (사진 크기를 줄여주세요)'); return false; }
 // 폰으로 보낼 작은 사진 (약 30KB). 화면 표시용은 주소만 돌려쓰는 blob URL
 const thumbs = {}, urls = {};
 function makeThumbs() {
@@ -104,18 +81,18 @@ function onMessage(m, reply) {
   if (!m || typeof m.id !== 'string' || !/^[\w-]{1,40}$/.test(m.id)) return;
   const id = m.id;
   const send = (o) => reply(id, o);
-  if (m.type === 'hi') { send({ type: 'here', open: S.open }); return; }
+  if (m.type === 'hi') { send({ type: 'here', open: S.open, g: S.game || 0 }); return; }
   if (m.type === 'hello') {
     let pl = S.players[id];
     if (pl) {
-      if (pl.result) send({ type: 'welcome', nick: pl.nick, status: 'done', result: resultMsg(id) });
-      else send({ type: 'welcome', nick: pl.nick, status: S.open ? 'ready' : 'closed' });
+      if (pl.result) send({ type: 'welcome', g: S.game || 0, nick: pl.nick, status: 'done', result: resultMsg(id) });
+      else send({ type: 'welcome', g: S.game || 0, nick: pl.nick, status: S.open ? 'ready' : 'closed' });
       return;
     }
-    if (!S.open) { send({ type: 'welcome', status: 'closed' }); return; }
-    if (stats().stockLeft <= 0) { send({ type: 'welcome', status: 'full' }); return; }
+    if (!S.open) { send({ type: 'welcome', g: S.game || 0, status: 'closed' }); return; }
+    if (stats().stockLeft <= 0) { send({ type: 'welcome', g: S.game || 0, status: 'full' }); return; }
     pl = register(id, m.nick);
-    send({ type: 'welcome', nick: pl.nick, status: 'ready' });
+    send({ type: 'welcome', g: S.game || 0, nick: pl.nick, status: 'ready' });
     return;
   }
   if (m.type === 'draw') {
@@ -129,7 +106,7 @@ function onMessage(m, reply) {
       render(id);
       if (prize) announce(pl.nick, prize); else toast(`🍀 ${pl.nick} 님 꽝!`);
     }
-    send({ type: 'result', ...resultMsg(id) });
+    send({ type: 'result', g: S.game || 0, ...resultMsg(id) });
   }
 }
 
@@ -285,32 +262,20 @@ function pushImages() { if (ctl) ctl.postMessage({ t: 'img', img: Object.fromEnt
 const COMMANDS = {
   hello() { pushImages(); pushState(); },
   ping() {},
-  open(m) { S.open = !!m.on; persist(); render(); return S.open ? '참여를 다시 받아요' : '참여를 잠시 멈췄어요'; },
-  give(m) {
-    const r = S.players[m.id] && S.players[m.id].result;
-    if (!r || !r.win) return;
-    if (m.on) r.given = Date.now(); else delete r.given;
-    persist(); pushState();
-  },
+  give(m) { LBCore.apply(S, m); persist(); pushState(); },
+  open(m) { const msg = LBCore.apply(S, m); persist(); render(); return msg; },
   save(m) {
-    const c = m.cfg;
-    S.expected = Math.max(1, Math.min(9999, Math.floor(Number(c.expected)) || 1));
-    S.autoExp = !!c.autoExp;
-    S.ratio = Math.max(0, Math.min(100, Number(c.ratio) || 0));
-    S.theme = c.theme === 'xmas' ? 'xmas' : '';
-    S.prizes = mergePrizes(S.prizes, c.prizes);
+    const msg = LBCore.apply(S, m);
     applyTheme(); setupQR();
     persist(); const ok = persistImages();
     makeThumbs(); render(); pushImages(); pushState();
-    return ok ? '저장했어요 · 행사장 화면에 반영됐어요' : '저장했지만 사진은 용량이 커서 새로고침하면 사라져요';
+    return ok ? msg : '저장했지만 사진은 용량이 커서 새로고침하면 사라져요';
   },
-  reset() {
-    S.players = {};
-    S.room = newRoom();
-    S.prizes.forEach(p => { p.left = p.total; });
-    persist();
-    setTimeout(() => location.reload(), 150);
-    return '새 행사를 시작했어요 · QR이 바뀌었어요';
+  reset(m) {   // 새로고침하지 않으므로 전체 화면과 소리가 그대로 유지됨
+    const msg = LBCore.apply(S, m);
+    persist(); annQueue.length = 0; $('announce').classList.remove('show');
+    fresh.clear(); render(); pushState();
+    return msg;
   },
 };
 function openControl() {

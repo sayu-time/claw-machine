@@ -17,10 +17,34 @@ function ask(t, data = {}, ms = 3000) {
   });
 }
 async function command(t, data) {
-  const r = await ask(t, data);
-  if (!r) toast('행사장 화면이 응답하지 않아요. 켜져 있는지 확인해 주세요.', true);
-  else if (r.msg) toast(r.msg, !r.ok);
-  return !!(r && r.ok);
+  let r = online ? await ask(t, data) : null;
+  if (!r) r = await direct({ ...data, t });
+  if (r.msg) toast(r.msg, !r.ok);
+  return r.ok;
+}
+// 행사장 화면이 꺼져 있을 때는 저장된 내용을 여기서 직접 고침 (켜져 있으면 잠금이 걸려 있어 건드리지 않음)
+const HOST_LOCK = 'lb.event.host';
+let boardHeld = false;
+function direct(m) {
+  return navigator.locks.request(HOST_LOCK, { ifAvailable: true }, (lock) => {
+    if (!lock) { boardHeld = true; showLink(); return { ok: false, msg: '행사장 화면이 응답하지 않아요. 그 화면에서 F5를 눌러 새로고침해 주세요.' }; }
+    const s = LBCore.load(), msg = LBCore.apply(s, m), ok = LBCore.saveState(s) && (m.t !== 'save' || LBCore.saveImages(s));
+    if (!ok) return { ok, msg: '저장 공간이 부족해요. 선물 사진을 줄여 주세요.' };
+    takeLocal(s);
+    return { ok, msg };
+  });
+}
+function takeLocal(s) {
+  const before = S && cfgKey(S);
+  S = s; link = [0, 0]; imgs = Object.fromEntries(s.prizes.filter(p => p.img).map(p => [p.id, p.img]));
+  if (!draft || (!dirty && before !== cfgKey(S))) loadDraft();
+  paint();
+}
+async function checkLocal() {
+  const q = await navigator.locks.query();
+  if (online) return;
+  boardHeld = q.held.some(l => l.name === HOST_LOCK);
+  if (!boardHeld || !S) takeLocal(LBCore.load()); else showLink();
 }
 ch.onmessage = ({ data: m }) => {
   if (!m || !['ack', 'state', 'img', 'note'].includes(m.t)) return;   // 다른 관리 창이 보낸 명령은 무시
@@ -40,6 +64,7 @@ const cfgKey = (s) => JSON.stringify([s.expected, s.autoExp, s.ratio, s.theme ||
 function tick() {
   if (online && performance.now() - lastSeen > 5000) online = false;
   ask(online ? 'ping' : 'hello');
+  if (!online && performance.now() > 1200) checkLocal();
   showLink();
 }
 setInterval(tick, 1500);
@@ -48,10 +73,13 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { la
 function showLink() {
   const c = $('linkChip'), net = link[0] > 0;
   c.className = 'chip' + (online && net ? '' : ' bad');
-  c.textContent = !online ? '행사장 화면 꺼짐' : !net ? '인터넷 연결 확인 중' : S && !S.open ? '참여 멈춤' : '정상 진행 중';
+  c.textContent = !online ? (boardHeld ? '연결 안 됨' : '행사장 화면 꺼짐') : !net ? '인터넷 연결 확인 중' : S && !S.open ? '참여 멈춤' : '정상 진행 중';
   $('offline').hidden = online || performance.now() < 1200;
   $('body').hidden = !S;
-  $('openBtn').disabled = $('saveBtn').disabled = $('resetBtn').disabled = !online || !S;
+  $('openBtn').disabled = $('saveBtn').disabled = $('resetBtn').disabled = !S;
+  $('offTitle').textContent = boardHeld ? '행사장 화면이 응답하지 않아요' : '행사장 화면이 꺼져 있어요';
+  $('offText').textContent = boardHeld ? '이미 열려 있는 행사장 화면에서 F5를 눌러 새로고침해 주세요. 그러면 바로 연결돼요.' : '설정과 새 게임은 지금도 할 수 있어요. 참여를 받으려면 행사장 화면을 열어 주세요.';
+  $('openBoard').hidden = boardHeld;
   if (S) { $('openBtn').textContent = S.open ? '참여 잠시 멈추기' : '참여 다시 받기'; $('openBtn').classList.toggle('ghost', S.open); }
 }
 
@@ -132,14 +160,15 @@ $('plist').oninput = (e) => {
   draft.prizes[e.target.closest('.prow').dataset.i][k] = k === 'total' ? Number(e.target.value) || 0 : e.target.value;
   setDirty(true); renderCalc();
 };
-$('plist').onclick = (e) => {
+$('plist').onclick = async (e) => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const i = +b.closest('.prow').dataset.i, p = draft.prizes[i];
   if (b.dataset.act === 'pick') { pickFor = i; $('filePick').value = ''; $('filePick').click(); return; }
   if (b.dataset.act === 'unpick') p.img = '';
   if (b.dataset.act === 'del') {
-    if (givenOf(p.id) && !confirm('이미 당첨자가 있는 선물이에요. 그래도 목록에서 뺄까요? (당첨 명단은 남아요)')) return;
-    draft.prizes.splice(i, 1);
+    if (givenOf(p.id) && !await confirmBox('이 선물을 뺄까요?', '이미 당첨자가 있는 선물이에요. 빼도 당첨 명단은 남아요.', '목록에서 빼기')) return;
+    const at = draft.prizes.indexOf(p); if (at < 0) return;
+    draft.prizes.splice(at, 1);
   }
   setDirty(true); renderPList(); renderCalc();
 };
@@ -168,15 +197,26 @@ $('saveBtn').onclick = async () => {
   if (ok && JSON.stringify(draft) === sent) loadDraft();   // 저장하는 사이에 더 고친 내용은 남겨 둠
   showLink();
 };
-$('resetBtn').onclick = () => {
-  if (!confirm(`참여자 ${Object.keys(S.players).length}명의 명단과 결과를 모두 지우고 새 행사를 시작할까요?\n되돌릴 수 없고 QR도 바뀌어요. 필요하면 먼저 명단을 내보내 주세요.`)) return;
-  command('reset');
+$('resetBtn').onclick = async () => {
+  const n = Object.keys(S.players).length;
+  if (!await confirmBox('새 게임을 시작할까요?', (n ? `참여자 ${n}명의 명단과 결과가 지워지고 되돌릴 수 없어요. 필요하면 먼저 명단을 내보내 주세요. ` : '') + '선물 수량은 처음으로 돌아가고 QR은 그대로예요.', '새 게임 시작')) return;
+  if (await command('reset')) $('tabRun').click();
 };
+// 브라우저 기본 확인 창은 차단되면 아무 반응이 없어서 직접 만든 창을 씀
+function confirmBox(title, text, yes) {
+  const d = $('askBox');
+  $('askTitle').textContent = title; $('askText').textContent = text; $('askYes').textContent = yes;
+  d.showModal();
+  return new Promise(res => {
+    const end = (v) => (e) => { e.preventDefault(); if (d.open) d.close(); res(v); };
+    $('askYes').onclick = end(true); $('askNo').onclick = end(false); d.oncancel = end(false);
+  });
+}
 addEventListener('beforeunload', (e) => { if (dirty) e.preventDefault(); });
 
 let toastT;
 function toast(t, bad) { const el = $('toast'); el.textContent = t; el.className = 'show' + (bad ? ' bad' : ''); clearTimeout(toastT); toastT = setTimeout(() => { el.className = ''; }, bad ? 4500 : 2400); }
 
 tick();
-setTimeout(() => { if (!online) showLink(); }, 1200);
+setTimeout(() => { if (!online) checkLocal(); }, 1250);
 })();

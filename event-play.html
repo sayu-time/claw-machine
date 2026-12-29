@@ -7,9 +7,9 @@
 <title>강동 청년회 럭키박스 · 뽑기</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="capsule.css?v=202612222102">
-<link rel="stylesheet" href="yang.css?v=202612222102">
-<link rel="stylesheet" href="xmas.css?v=202612222102">
+<link rel="stylesheet" href="capsule.css?v=202612291833">
+<link rel="stylesheet" href="yang.css?v=202612291833">
+<link rel="stylesheet" href="xmas.css?v=202612291833">
 <style>
   /* 폰: 게임 화면은 위, 조작 버튼은 아래 */
   html, body { touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
@@ -115,13 +115,14 @@
       <div class="time" id="resTime"></div>
     </div>
     <button class="bigBtn" id="shareBtn" hidden>📸 당첨 화면 저장·공유</button>
+    <button id="newGame">🔄 새 게임 확인</button>
     <div class="note" id="resNote">결과가 메인 화면에 올라갔어요</div>
     <img class="pile" src="img/yang-pile.webp" alt="">
     <div class="made">made by <b>기획문화부</b></div>
   </div>
 
 <script src="lib/mqtt.min.js"></script>
-<script src="net.js?v=202612222102"></script>
+<script src="net.js?v=202612291833"></script>
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
@@ -214,6 +215,34 @@
 
   if (saved.result) showResult(saved.result);
 
+  // ---------- 새 게임 (메인에서 새로 시작하면 같은 QR로 다시 참여) ----------
+  // 당첨 화면을 직원에게 보여줘야 할 수 있으니, 저절로 넘기지 않고 본인이 눌러야 넘어감
+  let checking = null, newReady = false;
+  function checkNew(tapped) {
+    if (!saved.result || !room || newReady || checking) return;
+    const b = $('newGame'); if (tapped) b.textContent = '확인 중…';
+    let iv;
+    const finish = (text) => { clearInterval(iv); clearTimeout(to); checking.close(); checking = null; b.textContent = text || '🔄 새 게임 확인'; };
+    const askHost = () => checking && checking.send({ type: 'hi', id: devId });
+    const to = setTimeout(() => finish(tapped ? '연결이 안 돼요 · 다시 눌러 주세요' : ''), 12000);
+    checking = ClawNet.open(room, 'ctl', {
+      onLink: askHost,
+      onMessage: (m) => {
+        if (m.id !== devId || m.type !== 'here' || !checking) return;
+        if (m.g !== undefined && m.g !== (saved.g || 0)) { newReady = true; b.classList.add('ready'); finish('🎮 새 게임 참여하기'); }
+        else finish(tapped ? '아직 새 게임이 없어요' : '');
+      },
+    }, { id: devId });
+    iv = setInterval(askHost, 2500);
+  }
+  $('newGame').onclick = () => {
+    if (!newReady) { checkNew(true); return; }
+    localStorage.setItem(KEY, JSON.stringify({ nick: saved.nick }));
+    location.reload();
+  };
+  if (saved.result) setTimeout(checkNew, Math.random() * 1500);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) checkNew(); });
+
   // ---------- 네트워크 ----------
   let net, welcomed = false, drawResolve = null;
   function send(m) { if (net) net.send({ ...m, id: devId }); }
@@ -239,7 +268,7 @@
       if (m.id !== devId) return;
       hi.stop();
       if (m.type === 'welcome') onWelcome(m);
-      if (m.type === 'result' && drawResolve) { draw.stop(); const r = { win: m.win, prize: m.prize, nick: m.nick, at: m.at }; const f = drawResolve; drawResolve = null; f(r); net.close(); }
+      if (m.type === 'result' && drawResolve) { draw.stop(); saved.g = m.g || 0; const r = { win: m.win, prize: m.prize, nick: m.nick, at: m.at }; const f = drawResolve; drawResolve = null; f(r); net.close(); }
     },
   }, { id: devId });
   if (room && !saved.result) { if (saved.nick) hello.start(); else hi.start(); }
@@ -262,6 +291,7 @@
     if (welcomed) return;
     welcomed = true; hello.stop(); clearTimeout(slowT); $('joinErr').textContent = '';
     $('joinBtn').disabled = false; $('joinBtn').textContent = '입장하기';
+    saved.g = m.g || 0;
     if (m.nick) { saved.nick = m.nick; localStorage.setItem(KEY, JSON.stringify(saved)); }
     if (m.status === 'done' && m.result) { saved.result = m.result; localStorage.setItem(KEY, JSON.stringify(saved)); showResult(m.result); net.close(); return; }
     if (m.status === 'closed') { welcomed = false; $('joinErr').textContent = '지금은 참여할 수 없어요 (행사 시작 전이거나 마감됐어요)'; return; }
@@ -311,6 +341,6 @@
 
 })();
 </script>
-<script src="game.js?v=202612222102"></script>
+<script src="game.js?v=202612291833"></script>
 </body>
 </html>
