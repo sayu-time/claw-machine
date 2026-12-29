@@ -30,9 +30,10 @@
   .stats div:first-child { border: 0; }
   .stats b { display: block; font-size: 30px; line-height: 1.15; font-variant-numeric: tabular-nums; }
   .stats span { font-size: 14px; color: var(--muted); }
-  .tabs { display: flex; gap: 6px; border-bottom: 2px solid var(--line); margin-bottom: 18px; }
-  .tabs button { border: 0; background: none; font-size: 17px; font-weight: 700; padding: 10px 18px; cursor: pointer; color: var(--muted); border-bottom: 3px solid transparent; margin-bottom: -2px; }
-  .tabs [aria-selected=true] { color: var(--green); border-color: var(--green); }
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 6px; background: #e9e0d1; border-radius: 16px; margin-bottom: 18px; }
+  .tabs button { border: 0; background: none; font-size: 18px; font-weight: 700; padding: 12px; min-height: 50px; border-radius: 11px; cursor: pointer; color: #5a4d41; }
+  .tabs [aria-selected=true] { background: var(--green); color: #fff; }
+  #sum { margin: 0 0 12px; line-height: 1.8; }
   .cols { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 18px; align-items: start; }
   .box { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
   .stack { display: grid; gap: 18px; }
@@ -111,8 +112,8 @@
       <div><b id="sLeft">0</b><span>남은 선물</span></div>
     </div>
     <div class="tabs" role="tablist">
-      <button role="tab" id="tabRun" aria-controls="paneRun" aria-selected="true">진행</button>
-      <button role="tab" id="tabSet" aria-controls="paneSet" aria-selected="false">설정</button>
+      <button role="tab" id="tabRun" aria-controls="paneRun" aria-selected="true">진행 현황</button>
+      <button role="tab" id="tabSet" aria-controls="paneSet" aria-selected="false">선물·당첨률 설정</button>
     </div>
 
     <div id="paneRun" role="tabpanel" aria-labelledby="tabRun" class="cols">
@@ -125,6 +126,7 @@
         <div id="winList"></div>
       </section>
       <div class="stack">
+        <section class="box"><h2>지금 설정</h2><p id="sum"></p><button class="btn ghost" id="goSet">선물·당첨률 바꾸기</button></section>
         <section class="box"><h2>남은 선물</h2><div id="stock"></div></section>
         <section class="box"><h2>명단</h2>
           <button class="btn ghost" id="csvBtn">명단 내보내기 (CSV)</button>
@@ -162,7 +164,7 @@
 <dialog id="askBox" aria-labelledby="askTitle"><form method="dialog"><h2 id="askTitle"></h2><p id="askText"></p><div class="rowf" style="justify-content:flex-end"><button class="btn ghost" id="askNo" value="no">취소</button><button class="btn danger" id="askYes" value="yes"></button></div></form></dialog>
 <div id="toast" role="status"></div>
 <input type="file" id="filePick" accept="image/*" hidden>
-<script src="event-core.js?v=202612291833"></script>
-<script src="event-admin.js?v=202612291833"></script>
+<script src="event-core.js?v=202612291839"></script>
+<script src="event-admin.js?v=202612291839"></script>
 </body>
 </html>

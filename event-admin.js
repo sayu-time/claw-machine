@@ -84,7 +84,7 @@ function showLink() {
 }
 
 // ---------- 진행 ----------
-let winHtml = '';
+let winHtml = '', opened = false;
 function paint() {
   showLink();
   const st = stats(S);
@@ -103,8 +103,12 @@ function paint() {
     $('winList').innerHTML = winHtml = html;
     if (f) { const b = $('winList').querySelector(`[data-id="${CSS.escape(f)}"]`); if (b) b.focus({ preventScroll: true }); }
   }
+  $('sum').innerHTML = `예상 참여 <b>${S.expected}명</b> · 당첨률 <b>${S.ratio}%</b><br>선물 <b>${S.prizes.length}종 ${st.totalStock}개</b> · 목표 당첨 <b>${st.target}명</b>`;
   if (draft) renderCalc();
+  // 아직 아무도 안 들어왔으면 준비 단계이므로 설정부터 보여 줌
+  if (!opened) { opened = true; if (!st.joined) $('tabSet').click(); }
 }
+$('goSet').onclick = () => { $('tabSet').click(); scrollTo(0, 0); };
 $('q').oninput = $('onlyLeft').onchange = () => S && paint();
 $('winList').onclick = (e) => { const b = e.target.closest('[data-id]'); if (b) command('give', { id: b.dataset.id, on: b.getAttribute('aria-pressed') !== 'true' }); };
 $('openBtn').onclick = () => command('open', { on: !S.open });
@@ -199,8 +203,8 @@ $('saveBtn').onclick = async () => {
 };
 $('resetBtn').onclick = async () => {
   const n = Object.keys(S.players).length;
-  if (!await confirmBox('새 게임을 시작할까요?', (n ? `참여자 ${n}명의 명단과 결과가 지워지고 되돌릴 수 없어요. 필요하면 먼저 명단을 내보내 주세요. ` : '') + '선물 수량은 처음으로 돌아가고 QR은 그대로예요.', '새 게임 시작')) return;
-  if (await command('reset')) $('tabRun').click();
+  if (!await confirmBox('새 게임을 시작할까요?', (n ? `참여자 ${n}명의 명단과 결과가 지워지고 되돌릴 수 없어요. 필요하면 먼저 명단을 내보내 주세요. ` : '') + '선물 종류·사진·당첨률은 그대로 남고, 남은 수량만 처음으로 돌아가요. QR도 그대로예요.', '새 게임 시작')) return;
+  if (await command('reset')) { if (dirty) renderPList(); else loadDraft(); $('tabSet').click(); scrollTo(0, 0); }   // 이어서 선물과 당첨률을 확인
 };
 // 브라우저 기본 확인 창은 차단되면 아무 반응이 없어서 직접 만든 창을 씀
 function confirmBox(title, text, yes) {
